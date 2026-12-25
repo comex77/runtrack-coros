@@ -1044,7 +1044,7 @@
         activePhase: '10k',
         planViewPhase: '10k',
         autoSwitchPhase: true,
-        phase1Start: addDaysIso(mondayOfIso(today), -28),
+        phase1Start: '2027-01-01',
         phase2Start: null,
         phase1CompletedAt: null,
         maxHr: 192,
@@ -1200,9 +1200,13 @@
     // PLAN DATE MATCHING
     // =========================================================================
     function getPhaseStart(phaseId) {
-      if (phaseId === '10k') return state.phase1Start || mondayOfIso(todayIso());
+      if (phaseId === '10k') return state.phase1Start || '2027-01-01';
       if (state.phase2Start) return state.phase2Start;
-      return addDaysIso(getPhaseStart('10k'), PLANS['10k'].weeks * 7);
+      return addDaysIso(mondayOfIso(getPhaseStart('10k')), PLANS['10k'].weeks * 7);
+    }
+
+    function getPhaseMonday(phaseId) {
+      return mondayOfIso(getPhaseStart(phaseId));
     }
 
     function runsByDate() {
@@ -1215,21 +1219,23 @@
     }
 
     function getDayInfo(phaseId, weekIdx, dayIdx, runMap) {
-      const start = getPhaseStart(phaseId);
-      const date = addDaysIso(start, weekIdx * 7 + dayIdx);
+      const phaseStart = getPhaseStart(phaseId);
+      const mon = getPhaseMonday(phaseId);
+      const date = addDaysIso(mon, weekIdx * 7 + dayIdx);
+      const preStart = date < phaseStart;
       const planDay = PLANS[phaseId].schedule[weekIdx].days[dayIdx];
       const dayRuns = runMap.get(date) || [];
       const totalKm = dayRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
       const manual = state.dayStatus[date] || null;
-      const done = manual === 'done' || (planDay.km > 0 && totalKm >= Math.min(2, planDay.km * 0.5));
-      const skipped = manual === 'skipped';
-      return { date, planDay, dayRuns, totalKm, done, skipped, manual };
+      const done = !preStart && (manual === 'done' || (planDay.km > 0 && totalKm >= Math.min(2, planDay.km * 0.5)));
+      const skipped = !preStart && manual === 'skipped';
+      return { date, preStart, planDay, dayRuns, totalKm, done, skipped, manual };
     }
 
     function getCurrentWeekIndex(phaseId) {
       const today = appData.today_local || todayIso();
-      const start = getPhaseStart(phaseId);
-      const d = diffDays(start, today);
+      const mon = getPhaseMonday(phaseId);
+      const d = diffDays(mon, today);
       const wk = Math.floor(d / 7);
       return Math.max(0, Math.min(PLANS[phaseId].weeks - 1, wk));
     }
@@ -1269,8 +1275,19 @@
       const recentRuns = (appData.runs || []).slice(0, 6);
 
       const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
+      const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
+      const showCountdownBanner = phaseId === '10k' && daysUntilStart > 0;
 
       $('#today-content').innerHTML = `
+        ${showCountdownBanner ? `
+          <div class="banner">
+            <div>
+              <strong>Plan starts ${getPhaseStart(phaseId)} (${daysUntilStart} day${daysUntilStart === 1 ? '' : 's'} to go)</strong>
+              <span>Keep runs easy this week — Mon–Sat schedule (Tue/Thu speedwork, Sun rest) begins Friday 1 Jan 2027.</span>
+            </div>
+            <span class="pill mono">W1 Ready</span>
+          </div>
+        ` : ''}
         ${showSwitchBanner ? `
           <div class="banner">
             <div>
@@ -1507,7 +1524,7 @@
       const recovery = (appData.recovery || []).slice().reverse();
       const phaseId = state.activePhase;
       const plan = PLANS[phaseId];
-      const start = getPhaseStart(phaseId);
+      const start = getPhaseMonday(phaseId);
 
       // Weekly mileage bars
       const weekBars = plan.schedule.map((w, wi) => {

@@ -5,7 +5,7 @@ A **clean, simple running tracker** inspired by `runtrackiwe`, built specificall
 - **Auto-Sync:** COROS → **Intervals.icu** (free) → **Cloudflare Worker** (`.FIT` split decoder + HR zones + sleep/RHR/HRV + optional KV cloud sync)
 - **Simple Light/Dark UI:** Clean airy cards with 4 focused tabs (`Today`, `Plan`, `Stats`, `Settings`)
 - **Two-Stage Training Plan (Auto-Switching, Mon–Sat, Sun Rest):**
-  1. **Phase 1 — 8-Week Sub 45 10K** (`4:29/km` goal pace) — alternating 5/6 days/week, speedwork every **Tue & Thu**
+  1. **Phase 1 — 8-Week Sub 45 10K** (`4:29/km` goal pace, starts **1 Jan 2027**) — alternating 5/6 days/week, speedwork every **Tue & Thu**
   2. **Phase 2 — 12-Week Sub 1:40 Half Marathon** (`4:44/km` goal pace) — alternating 5/6 days/week, speedwork every **Tue & Thu**, unlocks automatically after Week 8 or a Sub-45 10K!
 - **Read-Only Share Links:** Append `?view=1` for view-only mode.
 - **Demo Mode Included:** Works right away on realistic sample data before connecting the Worker.
