@@ -595,7 +595,7 @@
     // =========================================================================
     // CONFIGURATION & TRAINING PLANS
     // =========================================================================
-    const DEFAULT_WORKER_URL = 'https://runtrack-coros.syazwan-ghani.workers.dev';
+    const DEFAULT_WORKER_URL = 'https://coros-runtrack-sync.syazwan-ghani.workers.dev';
     const STORAGE_KEY = 'runtrack_coros_state_v1';
     const DATA_CACHE_KEY = 'runtrack_coros_data_v1';
     const READONLY_PARAM = new URLSearchParams(location.search).get('view') === '1';
@@ -1071,7 +1071,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed, workerUrl: parsed.workerUrl || DEFAULT_WORKER_URL };
+        const savedUrl = String(parsed.workerUrl || '').trim();
+        const isOldFrontendUrl = /\/\/runtrack-coros\.syazwan-ghani\.workers\.dev\/?$/.test(savedUrl);
+        return { ...defaultState(), ...parsed, workerUrl: !savedUrl || isOldFrontendUrl ? DEFAULT_WORKER_URL : savedUrl };
       } catch {
         return defaultState();
       }
