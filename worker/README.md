@@ -19,7 +19,7 @@ Pulls your friend's **COROS** runs, HR zones, km splits (`.FIT` + Intervals.icu 
    - `INTERVALS_API_KEY` *(Secret)* — the Intervals.icu API key.
    - `ADMIN_PIN` *(Secret, optional)* — passphrase to unlock edit mode in the app.
    - `INTERVALS_ATHLETE_ID` *(Plaintext, optional)* — e.g. `i123456` (defaults to `0`).
-5. *(Optional for cross-device sync)* Create a free KV namespace named `RUNTRACK_KV` and bind it under **Settings → Bindings → KV Namespace** with variable name `RUNTRACK_KV`.
+5. *(Optional for cross-device sync)* Create a free KV namespace named `coros-runtrack-kv` and bind it under **Settings → Bindings → KV Namespace** with variable name `COROS_RUNTRACK_KV`.
 
 ### Option B — Fully automated GitHub Actions deploy
 This repo includes `.github/workflows/deploy-worker.yml`. Add these GitHub repo secrets:

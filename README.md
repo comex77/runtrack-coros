@@ -34,7 +34,7 @@ flowchart LR
      - `INTERVALS_API_KEY` *(Secret)*
      - `ADMIN_PIN` *(Secret, optional)*
      - `INTERVALS_ATHLETE_ID` *(Optional, defaults to `0`)*
-   - *(Optional)* Bind a free KV namespace as `RUNTRACK_KV` for cross-device sync of shoes, notes, and phase status.
+   - *(Optional)* Bind the free `coros-runtrack-kv` KV namespace as `COROS_RUNTRACK_KV` for cross-device sync of shoes, notes, and phase status.
 
 3. **Enable GitHub Pages (Frontend):**
    - Repo **Settings → Pages → Source: GitHub Actions**.

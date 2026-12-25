@@ -10,8 +10,8 @@ keep_vars = true
 #   INTERVALS_ATHLETE_ID  (var)    - optional, defaults to "0" (API key owner)
 #   TIMEZONE_OFFSET_HOURS (var)    - optional, defaults to "8" (Malaysia UTC+8)
 #
-# Optional KV namespace for cross-device sync (shoes, notes, phase state):
+# Optional KV namespace (`coros-runtrack-kv`) for cross-device sync (shoes, notes, phase state):
 # Uncomment and replace YOUR_KV_NAMESPACE_ID after creating it in Cloudflare.
 # [[kv_namespaces]]
-# binding = "RUNTRACK_KV"
+# binding = "COROS_RUNTRACK_KV"
 # id = "YOUR_KV_NAMESPACE_ID"

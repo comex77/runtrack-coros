@@ -2,7 +2,7 @@
 // RunTrack COROS — Cloudflare Worker (Intervals.icu Bridge API)
 // Syncs COROS watch runs, HR zones, km splits (.FIT + Intervals fallback),
 // sleep, RHR, HRV, CTL/ATL/TSB, and YTD totals via Intervals.icu Open API.
-// Also supports cross-device cloud sync via Cloudflare KV (RUNTRACK_KV)
+// Also supports cross-device cloud sync via Cloudflare KV (COROS_RUNTRACK_KV / coros-runtrack-kv)
 // and constant-time SHA-256 Admin PIN verification.
 //
 // Required Worker Secrets (Dashboard -> Settings -> Variables and Secrets):
@@ -500,7 +500,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    const kv = env.RUNTRACK_KV || null;
+    const kv = env.COROS_RUNTRACK_KV || env['coros-runtrack-kv'] || null;
     const expectedPin = (env.ADMIN_PIN || '').trim();
 
     // 1. Health check
@@ -546,7 +546,7 @@ export default {
     if (path === '/state') {
       if (!kv) {
         return new Response(
-          JSON.stringify({ ok: false, error: 'RUNTRACK_KV binding not configured.' }),
+          JSON.stringify({ ok: false, error: 'COROS_RUNTRACK_KV (coros-runtrack-kv) binding not configured.' }),
           { status: 503, headers: CORS_HEADERS }
         );
       }
