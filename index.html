@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Maru Run" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="logo.jpg?v=1" />
-  <link rel="apple-touch-icon" href="logo.jpg?v=1" />
+  <link rel="icon" type="image/png" href="icon-192.png?v=1" />
+  <link rel="apple-touch-icon" href="icon-192.png?v=1" />
   <title>Maru Running Tracker — Sub 45 10K → Sub 1:40 HM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1264,6 +1264,10 @@
     let shoesExpanded = false;
     let showAllRecentRuns = false;
     let speedworkExpanded = false;
+    let editingShoeIdx = null;
+    let deferredInstallPrompt = null;
+    let lastSyncAt = appData?.synced_at ? Date.parse(appData.synced_at) || 0 : 0;
+    let isSyncing = false;
 
     function loadState() {
       try {
@@ -1321,10 +1325,12 @@
     }
 
     async function syncFromWorker(silent = false) {
+      if (isSyncing) return;
       if (!state.workerUrl) {
         if (!silent) toast('Using demo data — add Worker URL in Settings');
         return;
       }
+      isSyncing = true;
       const icon = $('#sync-icon');
       icon.classList.add('spin');
       try {
@@ -1344,7 +1350,8 @@
         const json = await res.json();
         if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
         appData = json;
-        localStorage.setItem(DATA_CACHE_KEY, JSON.stringify(json));
+        lastSyncAt = Date.now();
+        localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ ...json, _cachedAt: lastSyncAt }));
         if (json.cloud_state) {
           const cs = json.cloud_state;
           ['athleteName', 'activePhase', 'phase1Start', 'phase2Start', 'autoSwitchPhase', 'phase1CompletedAt', 'maxHr', 'restingHr', 'shoes', 'runShoes', 'runNotes', 'dayStatus']
@@ -1359,6 +1366,7 @@
         updateSyncBadge(true);
         if (!silent) toast(`Sync failed: ${err.message}`);
       } finally {
+        isSyncing = false;
         icon.classList.remove('spin');
       }
     }
@@ -1396,6 +1404,16 @@
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
     }
 
+    function fmtSyncAgo(ts) {
+      if (!ts) return 'COROS Live';
+      const mins = Math.floor((Date.now() - ts) / 60000);
+      if (mins < 1) return 'Synced now';
+      if (mins < 60) return `Synced ${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `Synced ${hrs}h ago`;
+      return `Synced ${Math.floor(hrs / 24)}d ago`;
+    }
+
     function updateSyncBadge(errored = false) {
       const b = $('#sync-badge');
       if (errored) {
@@ -1406,7 +1424,7 @@
         b.innerHTML = '<span class="dot"></span>Demo Data';
       } else {
         b.className = 'pill ok';
-        b.innerHTML = '<span class="dot"></span>COROS Live';
+        b.innerHTML = `<span class="dot"></span>${fmtSyncAgo(lastSyncAt || appData._cachedAt || (appData.synced_at ? Date.parse(appData.synced_at) : 0))}`;
       }
     }
 
@@ -2094,11 +2112,15 @@
           <div class="switch-row">
             <div>
               <div style="font-weight:700;font-size:14px">Auto-switch to Sub 1:40 HM</div>
-              <div style="font-size:12px;color:var(--muted)">Automatically activates Phase 2 after completing Week 8 or logging a Sub-40 10K.</div>
+              <div style="font-size:12px;color:var(--muted)">Automatically activates Phase 2 after completing Week 8 or logging a Sub-45 10K.</div>
             </div>
             <input type="checkbox" id="s-autoswitch" ${state.autoSwitchPhase ? 'checked' : ''} ${editable ? '' : 'disabled'} style="width:18px;height:18px;accent-color:var(--accent)" />
           </div>
-          ${editable ? `<button class="btn primary sm" style="margin-top:10px" onclick="savePlanSettings()">Save Plan Settings</button>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            ${editable ? `<button class="btn primary sm" onclick="savePlanSettings()">Save Plan Settings</button>` : ''}
+            <button class="btn sm" onclick="copyShareLink()">Copy View-Only Link</button>
+            ${deferredInstallPrompt ? `<button class="btn sm" onclick="promptInstallApp()">Install App</button>` : ''}
+          </div>
         </div>
 
         <div class="card">
@@ -2118,7 +2140,25 @@
             <div class="card-title">Shoe Rotation</div>
             <span class="pill mono">${(state.shoes || []).filter((s) => !s.retired).length} active</span>
           </div>
-          ${(state.shoes || []).map((s, i) => `
+          ${(state.shoes || []).map((s, i) => editingShoeIdx === i && editable ? `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+              <input id="edit-shoe-name" value="${esc(s.name)}" placeholder="Shoe name" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:13px" />
+              <div class="grid-2">
+                <div>
+                  <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px">Base km</label>
+                  <input id="edit-shoe-base" type="number" step="0.1" min="0" value="${s.baseKm}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:13px" />
+                </div>
+                <div>
+                  <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:3px">Max km</label>
+                  <input id="edit-shoe-max" type="number" step="10" min="100" value="${s.maxKm}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font-size:13px" />
+                </div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn primary sm" onclick="saveShoeEdit(${i})">Save</button>
+                <button class="btn ghost sm" onclick="cancelShoeEdit()">Cancel</button>
+              </div>
+            </div>
+          ` : `
             <div class="switch-row" style="border-bottom:1px solid var(--border);${s.retired ? 'opacity:.58' : ''}">
               <div>
                 <div style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -2128,7 +2168,8 @@
                 <div style="font-size:12px;color:var(--muted)" class="mono">Base ${s.baseKm} km · Max ${s.maxKm} km</div>
               </div>
               ${editable ? `
-                <div style="display:flex;gap:6px;flex-shrink:0">
+                <div style="display:flex;gap:4px;flex-shrink:0">
+                  <button class="btn ghost sm" onclick="editShoe(${i})">Edit</button>
                   <button class="btn ghost sm" onclick="toggleShoeRetired(${i})">${s.retired ? 'Restore' : 'Retire'}</button>
                   <button class="btn ghost sm" onclick="removeShoe(${i})">Remove</button>
                 </div>
@@ -2348,6 +2389,31 @@
       toast('Shoe added');
     }
 
+    function editShoe(idx) {
+      editingShoeIdx = idx;
+      renderSettings();
+    }
+
+    function cancelShoeEdit() {
+      editingShoeIdx = null;
+      renderSettings();
+    }
+
+    function saveShoeEdit(idx) {
+      const s = state.shoes[idx];
+      if (!s) return;
+      const name = ($('#edit-shoe-name').value || '').trim();
+      const baseKm = parseFloat($('#edit-shoe-base').value);
+      const maxKm = parseFloat($('#edit-shoe-max').value);
+      if (name) s.name = name;
+      if (Number.isFinite(baseKm) && baseKm >= 0) s.baseKm = Number(baseKm.toFixed(1));
+      if (Number.isFinite(maxKm) && maxKm >= 100) s.maxKm = Math.round(maxKm);
+      editingShoeIdx = null;
+      saveState(true);
+      render();
+      toast('Shoe updated');
+    }
+
     function toggleShoeRetired(idx) {
       const s = state.shoes[idx];
       if (!s) return;
@@ -2359,8 +2425,38 @@
 
     function removeShoe(idx) {
       state.shoes.splice(idx, 1);
+      editingShoeIdx = null;
       saveState(true);
       render();
+    }
+
+    async function copyShareLink() {
+      const shareUrl = `${location.origin}${location.pathname}?view=1`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        toast('View-only link copied!');
+      } catch {
+        toast(shareUrl);
+      }
+    }
+
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch {}
+      deferredInstallPrompt = null;
+      renderSettings();
     }
 
     // Event Bindings
@@ -2372,6 +2468,32 @@
       setTheme(isDark ? 'light' : 'dark');
     });
     $('#sync-btn').addEventListener('click', () => syncFromWorker(false));
+
+    // Android PWA Install Prompt & Service Worker
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      renderSettings();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      renderSettings();
+      toast('Maru Run installed!');
+    });
+    if (navigator.serviceWorker && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Auto-sync on app reopen if > 5 minutes since last sync + refresh badge timer
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        updateSyncBadge();
+        if (state.workerUrl && Date.now() - lastSyncAt > 5 * 60 * 1000) {
+          syncFromWorker(true);
+        }
+      }
+    });
+    setInterval(() => updateSyncBadge(), 60000);
 
     // Boot
     checkAutoPhaseTransition();
