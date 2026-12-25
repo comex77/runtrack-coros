@@ -386,6 +386,19 @@
     .hero-dark .next-strip { border-top-color: rgba(255, 255, 255, 0.12); color: #cbd5e1; }
     .hero-dark .next-strip strong { color: #f8fafc; }
 
+    .hero-card.tone-ok {
+      background: linear-gradient(150deg, color-mix(in srgb, var(--ok) 15%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--ok) 34%, var(--border));
+    }
+    .hero-card.tone-warn {
+      background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 16%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--warn) 36%, var(--border));
+    }
+    .hero-card.tone-accent {
+      background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+    }
+
     .banner {
       display: flex;
       align-items: center;
@@ -442,12 +455,22 @@
     }
     .day-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .day-chip:active { transform: scale(0.94); }
-    .day-chip.today { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
-    .day-chip.selected { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
-    .day-chip.done { background: var(--ok-soft); color: var(--ok); }
-    .day-chip.skipped { opacity: 0.45; text-decoration: line-through; }
+    .day-chip.future { opacity: 0.56; }
+    .day-chip.future:hover { opacity: 0.9; }
+    .day-chip.done { background: var(--ok-soft); color: var(--ok); opacity: 1; }
+    .day-chip.today {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      opacity: 1;
+      box-shadow: 0 5px 14px -5px rgba(16, 185, 129, 0.6);
+    }
+    .day-chip.selected { border-color: var(--text); box-shadow: 0 0 0 1.5px var(--text); opacity: 1; }
+    .day-chip.skipped { opacity: 0.42; text-decoration: line-through; }
     .day-chip .d-km { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
     .day-chip.done .d-km { color: var(--ok); }
+    .day-chip.today .d-km { color: #ffffff; }
 
     .next-strip {
       display: flex;
@@ -562,9 +585,20 @@
       transition: background-color 0.18s var(--ease-out);
     }
     .week-head:hover { background: var(--surface-2); }
-    .week-chevron { color: var(--muted); transition: transform 0.24s var(--ease-out); flex-shrink: 0; }
+    .week-chevron { color: var(--muted); transition: transform 0.26s var(--ease-out), color 0.2s var(--ease-out); flex-shrink: 0; }
     .week-card.open .week-chevron { transform: rotate(180deg); color: var(--accent); }
-    .week-body { border-top: 1px solid var(--border); padding: 4px 17px 12px; animation: slideDown 0.22s var(--ease-out); }
+    .week-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s var(--ease-out), opacity 0.22s var(--ease-out);
+    }
+    .week-card.open .week-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .week-collapse-inner { overflow: hidden; }
+    .week-body { border-top: 1px solid var(--border); padding: 4px 17px 12px; }
     .plan-day {
       display: flex;
       align-items: flex-start;
@@ -690,15 +724,31 @@
     .modal-backdrop.open .modal-sheet {
       transform: translateY(0) scale(1);
     }
+    .modal-sheet.dragging { transition: none !important; }
+    .modal-handle-wrap {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      padding: 9px 0 2px;
+      background: var(--surface);
+      touch-action: none;
+    }
+    .modal-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
     .modal-head {
       flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      padding: 16px 18px 12px;
+      padding: 8px 18px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
+      touch-action: none;
     }
     .modal-close {
       width: 40px;
@@ -1731,7 +1781,7 @@
             <div class="progress-track"><div class="progress-fill" style="width:${calWeekBarPct}%;background:var(--baseline)"></div></div>
             <div class="week-days">
               ${calWeekDays.map((d, i) => `
-                <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''}" onclick="selectOverviewDay(${i})">
+                <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''}" onclick="selectOverviewDay(${i})">
                   <span>${DAY_LABELS[i]}</span>
                   <span class="d-km">${d.done ? d.totalKm.toFixed(1) : '·'}</span>
                 </button>
@@ -1764,7 +1814,7 @@
             <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
             <div class="week-days">
               ${weekDays.map((d, i) => `
-                <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
+                <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
                   <span>${DAY_LABELS[i]}</span>
                   <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
                 </button>
@@ -1843,7 +1893,7 @@
         </div>
 
         <!-- Shoe Rotation (Collapsible) -->
-        <div class="week-card ${shoesExpanded ? 'open' : ''}">
+        <div class="week-card ${shoesExpanded ? 'open' : ''}" data-acc="shoes">
           <button class="week-head" onclick="toggleShoes()">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1852,33 +1902,35 @@
                 ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
-                ${totalShoeKm.toLocaleString()} km${retiredCount ? ` · ${retiredCount} retired` : ''} · Tap to ${shoesExpanded ? 'hide' : 'view'}
+                ${totalShoeKm.toLocaleString()} km${retiredCount ? ` · ${retiredCount} retired` : ''} · Tap to <span data-acc-hint>${shoesExpanded ? 'hide' : 'view'}</span>
               </div>
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          ${shoesExpanded ? `
-            <div class="week-body" style="padding-bottom:14px">
-              ${shoeTotals.length ? `
-                <div class="shoe-grid">
-                  ${shoeTotals.map((s) => {
-                    const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
-                    return `
-                      <div class="shoe-mini">
-                        <div class="shoe-mini-top">
-                          <span class="shoe-mini-name">${esc(s.name)}</span>
-                          <span class="mono" style="flex-shrink:0;color:${pct >= 100 ? 'var(--danger)' : 'var(--muted)'}">${s.totalKm}/${s.maxKm}</span>
+          <div class="week-collapse">
+            <div class="week-collapse-inner">
+              <div class="week-body" style="padding-bottom:14px">
+                ${shoeTotals.length ? `
+                  <div class="shoe-grid">
+                    ${shoeTotals.map((s) => {
+                      const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
+                      return `
+                        <div class="shoe-mini">
+                          <div class="shoe-mini-top">
+                            <span class="shoe-mini-name">${esc(s.name)}</span>
+                            <span class="mono" style="flex-shrink:0;color:${pct >= 100 ? 'var(--danger)' : 'var(--muted)'}">${s.totalKm}/${s.maxKm}</span>
+                          </div>
+                          <div class="progress-track" style="margin:0;height:5px">
+                            <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
+                          </div>
                         </div>
-                        <div class="progress-track" style="margin:0;height:5px">
-                          <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : '<div class="empty">No shoes added yet.</div>'}
+                      `;
+                    }).join('')}
+                  </div>
+                ` : '<div class="empty">No shoes added yet.</div>'}
+              </div>
             </div>
-          ` : ''}
+          </div>
         </div>
       `;
     }
@@ -1938,7 +1990,7 @@
           </div>
         </div>
 
-        <div class="week-card ${speedworkExpanded ? 'open' : ''}">
+        <div class="week-card ${speedworkExpanded ? 'open' : ''}" data-acc="speedwork">
           <button class="week-head" onclick="toggleSpeedwork()">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1946,38 +1998,40 @@
                 <span class="pill interval">${plan.shortName}</span>
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px">
-                5d/6d alternating, Mon–Sat (Sun rest) · Tap to ${speedworkExpanded ? 'hide' : 'view all weeks'}
+                5d/6d alternating, Mon–Sat (Sun rest) · Tap to <span data-acc-hint>${speedworkExpanded ? 'hide' : 'view all weeks'}</span>
               </div>
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          ${speedworkExpanded ? `
-            <div class="week-body">
-              ${plan.schedule.map((w, wi) => {
-                const tue = getDayInfo(viewPhase, wi, 1, runMap);
-                const thu = getDayInfo(viewPhase, wi, 3, runMap);
-                const daysCount = w.days.filter((d) => d.km > 0).length;
-                return `
-                  <div class="plan-day" style="padding:8px 0">
-                    <div class="plan-day-left">
-                      <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
-                      <div>
-                        <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
-                        <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
+          <div class="week-collapse">
+            <div class="week-collapse-inner">
+              <div class="week-body">
+                ${plan.schedule.map((w, wi) => {
+                  const tue = getDayInfo(viewPhase, wi, 1, runMap);
+                  const thu = getDayInfo(viewPhase, wi, 3, runMap);
+                  const daysCount = w.days.filter((d) => d.km > 0).length;
+                  return `
+                    <div class="plan-day" style="padding:8px 0">
+                      <div class="plan-day-left">
+                        <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
+                        <div>
+                          <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
+                          <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
+                        </div>
+                      </div>
+                      <div class="plan-day-right">
+                        ${tue.done && thu.done ? '<span class="pill ok">✓</span>' : ''}
                       </div>
                     </div>
-                    <div class="plan-day-right">
-                      ${tue.done && thu.done ? '<span class="pill ok">✓</span>' : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+              </div>
             </div>
-          ` : ''}
+          </div>
         </div>
 
         ${viewPhase === '10k' ? `
-          <div class="week-card ${baseOpen ? 'open' : ''}">
+          <div class="week-card ${baseOpen ? 'open' : ''}" data-acc="baseline" data-week-acc="baseline">
             <button class="week-head" onclick="toggleWeek('baseline')">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1991,50 +2045,52 @@
               </div>
               <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            ${baseOpen ? `
-              <div class="week-body">
-                ${isBeforePhase1 && baseWeekDays.length ? `
-                  <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:8px 0 4px">This Week (${fmtShortDate(baseWeekDays[0].date)} – ${fmtShortDate(baseWeekDays[baseWeekDays.length - 1].date)})</div>
-                  ${baseWeekDays.map((d) => `
-                    <div class="plan-day">
-                      <div class="plan-day-left">
-                        <div class="plan-day-label">${d.dayLabel}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(d.date)}</div></div>
-                        <div>
-                          ${d.dayRuns.length ? d.dayRuns.map((r) => `
-                            <div style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
-                              <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
-                              <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
-                            </div>
-                          `).join('') : `
-                            <div class="plan-day-title" style="color:var(--muted)">Rest / Optional Easy</div>
-                            <div class="plan-day-sub">Any run logged before 1 Jan 2027 counts as Baseline.</div>
-                          `}
+            <div class="week-collapse">
+              <div class="week-collapse-inner">
+                <div class="week-body">
+                  ${isBeforePhase1 && baseWeekDays.length ? `
+                    <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:8px 0 4px">This Week (${fmtShortDate(baseWeekDays[0].date)} – ${fmtShortDate(baseWeekDays[baseWeekDays.length - 1].date)})</div>
+                    ${baseWeekDays.map((d) => `
+                      <div class="plan-day">
+                        <div class="plan-day-left">
+                          <div class="plan-day-label">${d.dayLabel}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(d.date)}</div></div>
+                          <div>
+                            ${d.dayRuns.length ? d.dayRuns.map((r) => `
+                              <div style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+                                <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
+                                <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
+                              </div>
+                            `).join('') : `
+                              <div class="plan-day-title" style="color:var(--muted)">Rest / Optional Easy</div>
+                              <div class="plan-day-sub">Any run logged before 1 Jan 2027 counts as Baseline.</div>
+                            `}
+                          </div>
+                        </div>
+                        <div class="plan-day-right">
+                          ${d.date === today ? '<span class="pill accent">Today</span>' : ''}
+                          ${d.done ? '<span class="pill ok">✓</span>' : ''}
                         </div>
                       </div>
-                      <div class="plan-day-right">
-                        ${d.date === today ? '<span class="pill accent">Today</span>' : ''}
-                        ${d.done ? '<span class="pill ok">✓</span>' : ''}
-                      </div>
-                    </div>
-                  `).join('')}
-                ` : ''}
-                ${baseStats.runs.length ? `
-                  <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:10px 0 4px">Recent Baseline Runs (${baseStats.count} total)</div>
-                  ${baseStats.runs.slice(0, 6).map((r) => `
-                    <div class="plan-day" style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
-                      <div class="plan-day-left">
-                        <div class="plan-day-label mono" style="width:52px;font-size:11px">${fmtShortDate(r.date)}</div>
-                        <div>
-                          <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
-                          <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
+                    `).join('')}
+                  ` : ''}
+                  ${baseStats.runs.length ? `
+                    <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:10px 0 4px">Recent Baseline Runs (${baseStats.count} total)</div>
+                    ${baseStats.runs.slice(0, 6).map((r) => `
+                      <div class="plan-day" style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+                        <div class="plan-day-left">
+                          <div class="plan-day-label mono" style="width:52px;font-size:11px">${fmtShortDate(r.date)}</div>
+                          <div>
+                            <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
+                            <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
+                          </div>
                         </div>
+                        <div class="plan-day-right"><span class="pill ok">✓</span></div>
                       </div>
-                      <div class="plan-day-right"><span class="pill ok">✓</span></div>
-                    </div>
-                  `).join('')}
-                ` : '<div class="empty">No baseline runs synced yet.</div>'}
+                    `).join('')}
+                  ` : '<div class="empty">No baseline runs synced yet.</div>'}
+                </div>
               </div>
-            ` : ''}
+            </div>
           </div>
         ` : ''}
 
@@ -2047,7 +2103,7 @@
           const doneDays = runDays.filter((x) => x.done).length;
           const isOpen = expandedWeek === wi;
           return `
-            <div class="week-card ${isOpen ? 'open' : ''}">
+            <div class="week-card ${isOpen ? 'open' : ''}" data-week-acc="${wi}">
               <button class="week-head" onclick="toggleWeek(${wi})">
                 <div>
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2061,26 +2117,28 @@
                 </div>
                 <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              ${isOpen ? `
-                <div class="week-body">
-                  ${infos.map((info, di) => `
-                    <div class="plan-day">
-                      <div class="plan-day-left">
-                        <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
-                        <div>
-                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Baseline</span>' : ''}</div>
-                          <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
-                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
+              <div class="week-collapse">
+                <div class="week-collapse-inner">
+                  <div class="week-body">
+                    ${infos.map((info, di) => `
+                      <div class="plan-day">
+                        <div class="plan-day-left">
+                          <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
+                          <div>
+                            <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Baseline</span>' : ''}</div>
+                            <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
+                            ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
+                          </div>
+                        </div>
+                        <div class="plan-day-right">
+                          ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
+                          ${info.done ? '<span class="pill ok">✓</span>' : info.skipped ? '<span class="pill warn">Skipped</span>' : ''}
                         </div>
                       </div>
-                      <div class="plan-day-right">
-                        ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
-                        ${info.done ? '<span class="pill ok">✓</span>' : info.skipped ? '<span class="pill warn">Skipped</span>' : ''}
-                      </div>
-                    </div>
-                  `).join('')}
+                    `).join('')}
+                  </div>
                 </div>
-              ` : ''}
+              </div>
             </div>
           `;
         }).join('')}
@@ -2119,7 +2177,7 @@
 
       $('#recovery-content').innerHTML = `
         <!-- Readiness Summary -->
-        <div class="hero-card">
+        <div class="hero-card tone-${readyTone}">
           <div class="hero-top">
             <span class="pill ${readyTone}">${readyLabel}</span>
             <span class="pill mono">${latest.date || 'No date'}</span>
@@ -2293,6 +2351,7 @@
       const assignedShoe = state.runShoes[r.id] || '';
 
       $('#run-modal-body').innerHTML = `
+        <div class="modal-handle-wrap"><div class="modal-handle"></div></div>
         <div class="modal-head">
           <div style="min-width:0">
             <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
@@ -2360,18 +2419,61 @@
           ` : note ? `<div style="font-size:13px;color:var(--text-2);background:var(--surface-2);padding:12px;border-radius:12px">${esc(note)}</div>` : ''}
         </div>
       `;
-      const scrollEl = $('#run-modal-body').querySelector('.modal-scroll');
+      const sheet = $('#run-modal-body');
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+      const scrollEl = sheet.querySelector('.modal-scroll');
       if (scrollEl) scrollEl.scrollTop = 0;
       $('#run-modal').classList.add('open');
       document.body.classList.add('modal-open');
     }
 
     function closeRunModal() {
+      const sheet = $('#run-modal-body');
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
       $('#run-modal').classList.remove('open');
       document.body.classList.remove('modal-open');
     }
     $('#run-modal').addEventListener('click', (e) => { if (e.target.id === 'run-modal') closeRunModal(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRunModal(); });
+
+    // Swipe down on Run Details handle/header to close smoothly
+    (function setupModalSwipe() {
+      const sheet = $('#run-modal-body');
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+      sheet.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const target = e.target;
+        if (target && target.closest && target.closest('.modal-close')) return;
+        const onHandle = target && target.closest && (target.closest('.modal-handle-wrap') || target.closest('.modal-head'));
+        if (!onHandle) return;
+        startY = e.touches[0].clientY;
+        deltaY = 0;
+        dragging = true;
+        sheet.classList.add('dragging');
+      }, { passive: true });
+      sheet.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        deltaY = Math.max(0, e.touches[0].clientY - startY);
+        if (deltaY > 0) sheet.style.transform = `translateY(${deltaY}px)`;
+      }, { passive: true });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('dragging');
+        if (deltaY > 80) {
+          closeRunModal();
+        } else {
+          sheet.style.transform = '';
+        }
+        deltaY = 0;
+      };
+      sheet.addEventListener('touchend', endDrag, { passive: true });
+      sheet.addEventListener('touchcancel', endDrag, { passive: true });
+    })();
 
     // =========================================================================
     // ACTIONS
@@ -2407,12 +2509,25 @@
 
     function toggleWeek(wi) {
       expandedWeek = expandedWeek === wi ? -1 : wi;
-      renderSchedule();
+      const cards = document.querySelectorAll('#schedule-content [data-week-acc]');
+      if (cards && cards.length) {
+        const key = String(expandedWeek);
+        cards.forEach((c) => c.classList.toggle('open', c.dataset.weekAcc === key));
+      } else {
+        renderSchedule();
+      }
     }
 
     function toggleSpeedwork() {
       speedworkExpanded = !speedworkExpanded;
-      renderSchedule();
+      const card = document.querySelector('#schedule-content [data-acc="speedwork"]');
+      if (card) {
+        card.classList.toggle('open', speedworkExpanded);
+        const hint = card.querySelector('[data-acc-hint]');
+        if (hint) hint.textContent = speedworkExpanded ? 'hide' : 'view all weeks';
+      } else {
+        renderSchedule();
+      }
     }
 
     function selectOverviewDay(idx) {
@@ -2422,7 +2537,14 @@
 
     function toggleShoes() {
       shoesExpanded = !shoesExpanded;
-      renderOverview();
+      const card = document.querySelector('#overview-content [data-acc="shoes"]');
+      if (card) {
+        card.classList.toggle('open', shoesExpanded);
+        const hint = card.querySelector('[data-acc-hint]');
+        if (hint) hint.textContent = shoesExpanded ? 'hide' : 'view';
+      } else {
+        renderOverview();
+      }
     }
 
     function toggleRecentRuns() {
