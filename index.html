@@ -1805,10 +1805,29 @@
       const plan = PLANS[viewPhase];
       const runMap = runsByDate();
       const today = appData.today_local || todayIso();
+      const phaseStart = getPhaseStart(viewPhase);
+      const isBeforePhase1 = viewPhase === '10k' && today < phaseStart;
       const curWk = getCurrentWeekIndex(viewPhase);
-      if (expandedWeek === null) expandedWeek = curWk;
+      if (expandedWeek === null) expandedWeek = isBeforePhase1 ? 'baseline' : curWk;
 
       const phaseTotalKm = plan.schedule.reduce((s, w) => s + w.days.reduce((a, d) => a + d.km, 0), 0);
+      const baseStats = getBaselineStats();
+      const calMon = mondayOfIso(today);
+      const baseWeekDays = DAY_LABELS.map((dayLabel, i) => {
+        const dStr = addDaysIso(calMon, i);
+        const dRuns = runMap.get(dStr) || [];
+        const dKm = Number(dRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0).toFixed(1));
+        return { dayLabel, date: dStr, dayRuns: dRuns, totalKm: dKm, done: dKm > 0 };
+      }).filter((d) => d.date < phaseStart);
+      const baseWeekKm = baseWeekDays.reduce((s, d) => s + d.totalKm, 0);
+      const baseWeekRunCount = baseWeekDays.reduce((s, d) => s + d.dayRuns.length, 0);
+      const baseOpen = expandedWeek === 'baseline';
+
+      const fmtShortDate = (iso) => {
+        const parts = iso.split('-');
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${Number(parts[2])} ${months[Number(parts[1]) - 1] || ''}`;
+      };
 
       $('#schedule-content').innerHTML = `
         <div class="seg">
@@ -1829,8 +1848,9 @@
             <span class="pill accent mono">Goal ${plan.targetPace}</span>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
-            <span class="pill mono">Starts ${getPhaseStart(viewPhase)}</span>
+            <span class="pill mono">Starts ${phaseStart}</span>
             <span class="pill mono">${plan.weeks} weeks · ${Math.round(phaseTotalKm)} km total</span>
+            ${viewPhase === '10k' ? `<span class="pill baseline mono">Baseline ${baseStats.count} runs · ${baseStats.km} km</span>` : ''}
             ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" style="margin-left:auto" onclick="setActivePhase('${viewPhase}')">Set as Active Plan</button>` : `<span class="pill ok" style="margin-left:auto">Active Plan</span>`}
           </div>
         </div>
@@ -1851,7 +1871,7 @@
               return `
                 <div class="plan-day" style="padding:8px 0">
                   <div class="plan-day-left">
-                    <div class="plan-day-label mono" style="width:42px;color:${wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
+                    <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
                     <div>
                       <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
                       <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
@@ -1866,11 +1886,74 @@
           </div>
         </div>
 
+        ${viewPhase === '10k' ? `
+          <div class="week-card ${baseOpen ? 'open' : ''}">
+            <button class="week-head" onclick="toggleWeek('baseline')">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-weight:800;font-size:15px">Baseline</span>
+                  <span style="font-size:13px;color:var(--muted)">Runs before 1 Jan 2027</span>
+                  ${isBeforePhase1 ? '<span class="pill baseline">Current</span>' : '<span class="pill baseline">Completed</span>'}
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px" class="mono">
+                  ${baseStats.count} runs · ${baseStats.km} km total${isBeforePhase1 ? ` · This week ${baseWeekKm.toFixed(1)} km (${baseWeekRunCount})` : ''}
+                </div>
+              </div>
+              <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            ${baseOpen ? `
+              <div class="week-body">
+                ${isBeforePhase1 && baseWeekDays.length ? `
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:8px 0 4px">This Week (${fmtShortDate(baseWeekDays[0].date)} – ${fmtShortDate(baseWeekDays[baseWeekDays.length - 1].date)})</div>
+                  ${baseWeekDays.map((d) => `
+                    <div class="plan-day">
+                      <div class="plan-day-left">
+                        <div class="plan-day-label">${d.dayLabel}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(d.date)}</div></div>
+                        <div>
+                          ${d.dayRuns.length ? d.dayRuns.map((r) => `
+                            <div style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+                              <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
+                              <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
+                            </div>
+                          `).join('') : `
+                            <div class="plan-day-title" style="color:var(--muted)">Rest / Optional Easy</div>
+                            <div class="plan-day-sub">Any run logged before 1 Jan 2027 counts as Baseline.</div>
+                          `}
+                        </div>
+                      </div>
+                      <div class="plan-day-right">
+                        ${d.date === today ? '<span class="pill accent">Today</span>' : ''}
+                        ${d.done ? '<span class="pill ok">✓</span>' : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                ` : ''}
+                ${baseStats.runs.length ? `
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;padding:10px 0 4px">Recent Baseline Runs (${baseStats.count} total)</div>
+                  ${baseStats.runs.slice(0, 6).map((r) => `
+                    <div class="plan-day" style="cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+                      <div class="plan-day-left">
+                        <div class="plan-day-label mono" style="width:52px;font-size:11px">${fmtShortDate(r.date)}</div>
+                        <div>
+                          <div class="plan-day-title">${esc(r.name)} <span class="pill baseline">Baseline</span></div>
+                          <div class="plan-day-sub mono">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km${r.avg_hr ? ` · ${r.avg_hr} bpm` : ''}</div>
+                        </div>
+                      </div>
+                      <div class="plan-day-right"><span class="pill ok">✓</span></div>
+                    </div>
+                  `).join('')}
+                ` : '<div class="empty">No baseline runs synced yet.</div>'}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
         ${plan.schedule.map((w, wi) => {
           const infos = w.days.map((_, di) => getDayInfo(viewPhase, wi, di, runMap));
-          const wkTarget = infos.reduce((s, x) => s + x.planDay.km, 0);
-          const wkDone = infos.reduce((s, x) => s + x.totalKm, 0);
-          const runDays = infos.filter((x) => x.planDay.km > 0);
+          const activeInfos = infos.filter((x) => !x.preStart);
+          const wkTarget = activeInfos.reduce((s, x) => s + x.planDay.km, 0);
+          const wkDone = activeInfos.reduce((s, x) => s + x.totalKm, 0);
+          const runDays = activeInfos.filter((x) => x.planDay.km > 0);
           const doneDays = runDays.filter((x) => x.done).length;
           const isOpen = expandedWeek === wi;
           return `
@@ -1880,10 +1963,10 @@
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <span style="font-weight:800;font-size:15px">Week ${w.week}</span>
                     <span style="font-size:13px;color:var(--muted)">${esc(w.focus)}</span>
-                    ${viewPhase === state.activePhase && wi === curWk ? '<span class="pill accent">Current</span>' : ''}
+                    ${!isBeforePhase1 && viewPhase === state.activePhase && wi === curWk ? '<span class="pill accent">Current</span>' : ''}
                   </div>
                   <div style="font-size:12px;color:var(--muted);margin-top:3px" class="mono">
-                    ${doneDays}/${runDays.length} runs · ${wkDone.toFixed(1)} / ${wkTarget} km
+                    ${fmtShortDate(infos[0].date)} – ${fmtShortDate(infos[6].date)} · ${doneDays}/${runDays.length} runs · ${wkDone.toFixed(1)} / ${wkTarget} km
                   </div>
                 </div>
                 <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -1893,11 +1976,11 @@
                   ${infos.map((info, di) => `
                     <div class="plan-day">
                       <div class="plan-day-left">
-                        <div class="plan-day-label">${DAY_LABELS[di]}</div>
+                        <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
                         <div>
-                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Pre-start</span>' : ''}</div>
+                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Baseline</span>' : ''}</div>
                           <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
-                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:var(--ok);font-weight:700;margin-top:3px" class="mono">✓ Synced ${info.totalKm.toFixed(1)} km</div>` : ''}
+                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px" class="mono">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''}</div>` : ''}
                         </div>
                       </div>
                       <div class="plan-day-right">
@@ -2212,7 +2295,8 @@
 
     function setPlanView(phase) {
       state.planViewPhase = phase;
-      expandedWeek = getCurrentWeekIndex(phase);
+      const today = appData.today_local || todayIso();
+      expandedWeek = (phase === '10k' && today < getPhaseStart('10k')) ? 'baseline' : getCurrentWeekIndex(phase);
       saveState(false);
       renderSchedule();
     }
