@@ -797,87 +797,87 @@
         targetTimeSec: 2400,
         targetPace: '3:59/km',
         weeks: 8,
-        description: 'Sharpen speed, threshold, and 10K race pace over 8 weeks.',
+        description: 'Built around 1 structured speedwork session every Tuesday, 1 weekend long run, and easy aerobic miles to break 40:00.',
         schedule: [
           {
             week: 1, focus: 'Speed Intro',
             days: [
               { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Light stretching or 20 min easy walk.' },
-              { type: 'interval', title: '6 × 400m Intervals', km: 8, pace: '3:45/km', note: '2k warm-up, 6×400m fast with 90s jog recovery, 2k cool-down.' },
+              { type: 'interval', title: 'Speedwork: 8 × 400m', km: 8.2, pace: '3:45/km', note: '2k warm-up, 8×400m @ 1:30/rep (3:45/km) w/ 90s easy jog, 2k cool-down.' },
               { type: 'easy', title: 'Easy Aerobic Run', km: 7, pace: '5:20–5:40', note: 'Conversational effort, keep HR in Zone 2.' },
-              { type: 'tempo', title: 'Threshold Tempo', km: 8, pace: '4:10/km', note: '2k warm-up, 20 min steady @ 4:10/km, cool-down.' },
+              { type: 'easy', title: 'Easy Steady Run', km: 8, pace: '5:10–5:25', note: 'Relaxed aerobic rhythm — no hard effort today.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Full recovery before weekend volume.' },
               { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:25/km', note: 'Relaxed easy run, finish with 4×100m smooth strides.' },
               { type: 'long', title: 'Long Aerobic Run', km: 13, pace: '5:15–5:35', note: 'Steady aerobic endurance, hydrate well.' },
             ],
           },
           {
-            week: 2, focus: 'VO2 Build',
+            week: 2, focus: 'VO2 Repeats',
             days: [
               { type: 'rest', title: 'Rest / Core', km: 0, pace: '—', note: '15 min core & hip stability.' },
-              { type: 'interval', title: '5 × 1km @ 10K Pace', km: 9, pace: '3:58/km', note: '2k warm-up, 5×1km @ 3:58 with 90s jog recovery, cool-down.' },
+              { type: 'interval', title: 'Speedwork: 6 × 800m', km: 9.8, pace: '3:52/km', note: '2k warm-up, 6×800m @ 3:06/rep (3:52/km) w/ 90s easy jog, 2k cool-down.' },
               { type: 'easy', title: 'Easy Run', km: 8, pace: '5:25/km', note: 'Keep cadence light and breathing relaxed.' },
-              { type: 'tempo', title: 'Cruise Intervals', km: 9, pace: '4:05/km', note: '3×10 min @ 4:05/km with 2 min easy jog between.' },
+              { type: 'easy', title: 'Easy Aerobic Run', km: 9, pace: '5:15–5:30', note: 'Keep effort smooth and Zone 2 controlled.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Sleep priority tonight.' },
               { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:30/km', note: 'Easy legs, 4 quick strides.' },
               { type: 'long', title: 'Long Run', km: 14, pace: '5:10–5:30', note: 'Last 2 km gently quicker if feeling fresh.' },
             ],
           },
           {
-            week: 3, focus: 'Threshold Strength',
+            week: 3, focus: '10K Pace Repeats',
             days: [
               { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Foam roll calves & hamstrings.' },
-              { type: 'interval', title: '6 × 1km Repeats', km: 10, pace: '3:55/km', note: '2k WU, 6×1km @ 3:55/km (90s jog), 2k CD.' },
-              { type: 'easy', title: 'Easy Recovery Run', km: 8, pace: '5:30/km', note: 'Truly easy today after hard Tuesday.' },
-              { type: 'tempo', title: 'Progression Run', km: 10, pace: '5:05 → 4:10', note: 'Start easy, drop 10s/km every 2 km down to 4:10.' },
+              { type: 'interval', title: 'Speedwork: 5 × 1km', km: 9.8, pace: '3:58/km', note: '2k warm-up, 5×1km @ 3:58/km w/ 90s easy jog, 2k cool-down.' },
+              { type: 'easy', title: 'Easy Recovery Run', km: 8, pace: '5:30/km', note: 'Truly easy today after Tuesday speedwork.' },
+              { type: 'easy', title: 'Easy Steady Run', km: 9, pace: '5:05–5:20', note: 'Smooth aerobic cruise, finish feeling strong.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Rest and refuel.' },
-              { type: 'easy', title: 'Easy + Strides', km: 7, pace: '5:25/km', note: '6 strides at end.' },
+              { type: 'easy', title: 'Easy + 6 Strides', km: 7, pace: '5:25/km', note: '6 relaxed 100m strides at the end.' },
               { type: 'long', title: 'Long Run', km: 15, pace: '5:10/km', note: 'Steady aerobic focus.' },
             ],
           },
           {
-            week: 4, focus: 'Cutback & 5K Test',
+            week: 4, focus: 'Cutback & Sharpener',
             days: [
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery week starts.' },
-              { type: 'interval', title: '4 × 800m Sharpener', km: 7, pace: '3:50/km', note: 'Stay controlled and snappy, 2 min jog recovery.' },
-              { type: 'easy', title: 'Easy Shakeout', km: 6, pace: '5:30/km', note: 'Very easy.' },
-              { type: 'tempo', title: '5K Time Trial', km: 8, pace: '3:52/km', note: 'Goal: sub 19:20 5K to confirm Sub 40 10K fitness!' },
-              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Celebrate the benchmark.' },
+              { type: 'interval', title: 'Speedwork: 4 × 1km', km: 8.8, pace: '3:54/km', note: '2k warm-up, 4×1km @ 3:54/km w/ 2 min easy jog, 2k cool-down.' },
+              { type: 'easy', title: 'Easy Shakeout', km: 6, pace: '5:30/km', note: 'Very easy recovery.' },
+              { type: 'easy', title: 'Easy Run', km: 7, pace: '5:25–5:40', note: 'Keep legs fresh during cutback week.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recover & absorb training.' },
               { type: 'easy', title: 'Easy Recovery', km: 5, pace: '5:35/km', note: 'Shake out the legs.' },
               { type: 'long', title: 'Moderate Long Run', km: 12, pace: '5:15/km', note: 'Relaxed aerobic finish.' },
             ],
           },
           {
-            week: 5, focus: 'Peak Build 1',
+            week: 5, focus: 'Speed Endurance',
             days: [
               { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Light hips & ankle mobility.' },
-              { type: 'interval', title: '5 × 1.2km Intervals', km: 10, pace: '3:56/km', note: '2k WU, 5×1.2km @ 3:56/km (90s jog), 2k CD.' },
+              { type: 'interval', title: 'Speedwork: 4 × 1.6km', km: 11.2, pace: '3:58/km', note: '2k warm-up, 4×1.6km (1 mi) @ 6:21/rep w/ 2 min easy jog, 2k cool-down.' },
               { type: 'easy', title: 'Easy Run', km: 9, pace: '5:25/km', note: 'Easy aerobic volume.' },
-              { type: 'tempo', title: '6km Continuous Tempo', km: 10, pace: '4:02/km', note: '2k WU, 6k locked at threshold pace, 2k CD.' },
+              { type: 'easy', title: 'Easy Aerobic Run', km: 9, pace: '5:15–5:30', note: 'Zone 2 aerobic support between big sessions.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Hydrate & recover.' },
               { type: 'easy', title: 'Easy + 6 Strides', km: 7, pace: '5:25/km', note: 'Keep legs bouncy.' },
               { type: 'long', title: 'Peak Long Run', km: 16, pace: '5:05–5:20', note: 'Strong, relaxed endurance.' },
             ],
           },
           {
-            week: 6, focus: 'Race Specific',
+            week: 6, focus: 'Race Simulation',
             days: [
               { type: 'rest', title: 'Rest / Core', km: 0, pace: '—', note: 'Recovery day.' },
-              { type: 'interval', title: '4 × 2km @ Race Pace', km: 12, pace: '3:58/km', note: '2k WU, 4×2km @ 3:58/km with 2 min jog recovery, 2k CD.' },
+              { type: 'interval', title: 'Speedwork: 3 × 2km', km: 10.8, pace: '3:57/km', note: '2k WU, 3×2km @ 7:54/rep (3:57/km) w/ 2 min easy jog, 2k CD. Key Sub-40 predictor!' },
               { type: 'easy', title: 'Easy Recovery Run', km: 9, pace: '5:30/km', note: 'Keep HR low.' },
-              { type: 'tempo', title: '3 × 2km Rhythm', km: 10, pace: '4:00/km', note: 'Lock into even 4:00/km splits, 90s easy jog.' },
+              { type: 'easy', title: 'Easy Steady Run', km: 9, pace: '5:10–5:25', note: 'Controlled aerobic run, save legs.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Bank extra sleep.' },
               { type: 'easy', title: 'Easy + 4 Strides', km: 7, pace: '5:25/km', note: 'Light effort.' },
-              { type: 'long', title: 'Long Run', km: 16, pace: '5:10/km', note: 'Last 3 km @ 4:40/km.' },
+              { type: 'long', title: 'Long Run', km: 16, pace: '5:10/km', note: 'Last 3 km @ 4:40/km if feeling good.' },
             ],
           },
           {
-            week: 7, focus: 'Sharpening',
+            week: 7, focus: 'Peak VO2 Sharpener',
             days: [
-              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Taper begins soon.' },
-              { type: 'interval', title: '6 × 800m Fast', km: 9, pace: '3:52/km', note: 'Crisp, smooth form, 90s jog recovery.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Taper begins next week.' },
+              { type: 'interval', title: 'Speedwork: 6 × 1km', km: 10.8, pace: '3:55/km', note: '2k warm-up, 6×1km @ 3:55/km w/ 90s easy jog, 2k cool-down.' },
               { type: 'easy', title: 'Easy Run', km: 7, pace: '5:25/km', note: 'Keep effort light.' },
-              { type: 'tempo', title: '4km Race Pace Dress Rehearsal', km: 8, pace: '3:59/km', note: '2k WU, 4k @ exact 3:59/km race feel, 2k CD.' },
+              { type: 'easy', title: 'Easy Aerobic Run', km: 8, pace: '5:20–5:35', note: 'Easy legs, stay fresh.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Stretch lightly.' },
               { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:25/km', note: 'Keep legs fresh.' },
               { type: 'long', title: 'Taper Long Run', km: 13, pace: '5:15/km', note: 'Easy & controlled.' },
@@ -887,7 +887,7 @@
             week: 8, focus: 'Race Week · Sub 40',
             days: [
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Hydrate & eat normal carbs.' },
-              { type: 'interval', title: '3 × 1km @ Race Pace', km: 7, pace: '3:58/km', note: '2k WU, 3×1km @ 3:58/km (2m jog), 2k CD.' },
+              { type: 'interval', title: 'Speedwork: 3 × 1km', km: 7, pace: '3:58/km', note: '2k warm-up, 3×1km @ exact 3:58/km race feel (2m jog), 1.5k cool-down.' },
               { type: 'easy', title: 'Easy Run', km: 5, pace: '5:30/km', note: 'Short and smooth.' },
               { type: 'easy', title: 'Shakeout + 4 Strides', km: 4, pace: '5:25/km', note: 'Feel quick and loose.' },
               { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Prep race kit & COROS pace screen.' },
@@ -1578,6 +1578,37 @@
             ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" style="margin-left:auto" onclick="setActivePhase('${viewPhase}')">Set as Active Plan</button>` : `<span class="pill ok" style="margin-left:auto">Active Plan</span>`}
           </div>
         </div>
+
+        ${viewPhase === '10k' ? `
+          <div class="card">
+            <div class="card-header" style="margin-bottom:10px">
+              <div>
+                <div class="card-title">Weekly Speedwork Plan · 1× / Week (Tuesdays)</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Every session includes 2k warm-up + 2k cool-down (1.5k on W8).</div>
+              </div>
+              <span class="pill interval">Sub 40 10K</span>
+            </div>
+            <div>
+              ${plan.schedule.map((w, wi) => {
+                const sp = getDayInfo('10k', wi, 1, runMap);
+                return `
+                  <div class="plan-day" style="padding:9px 0">
+                    <div class="plan-day-left">
+                      <div class="plan-day-label mono" style="color:${wi === curWk && state.activePhase === '10k' ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week}</div>
+                      <div>
+                        <div class="plan-day-title" style="font-size:13px">${esc(sp.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval);font-size:12px">@ ${esc(sp.planDay.pace)}</span></div>
+                        <div class="plan-day-sub">${esc(sp.planDay.note)}</div>
+                      </div>
+                    </div>
+                    <div class="plan-day-right">
+                      ${sp.done ? '<span class="pill ok">✓</span>' : `<span class="pill mono">${sp.planDay.km} km</span>`}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         ${plan.schedule.map((w, wi) => {
           const infos = w.days.map((_, di) => getDayInfo(viewPhase, wi, di, runMap));
