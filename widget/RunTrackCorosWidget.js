@@ -1,6 +1,6 @@
 // Minimal iPhone Home Screen Widget for RunTrack COROS (Scriptable app)
 // Paste your deployed Cloudflare Worker URL below:
-const WORKER_URL = 'https://coros-runtrack-sync.yourname.workers.dev';
+const WORKER_URL = 'https://runtrack-coros.syazwan-ghani.workers.dev';
 
 async function loadData() {
   try {
