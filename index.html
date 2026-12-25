@@ -1561,8 +1561,8 @@
       const dayRuns = runMap.get(date) || [];
       const totalKm = dayRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
       const manual = state.dayStatus[date] || null;
-      const done = !preStart && (manual === 'done' || (planDay.km > 0 && totalKm >= Math.min(2, planDay.km * 0.5)));
-      const skipped = !preStart && manual === 'skipped';
+      const done = !preStart && planDay.km > 0 && totalKm >= Math.min(2, planDay.km * 0.5);
+      const skipped = !preStart && !done && manual === 'skipped';
       return { date, preStart, planDay, dayRuns, totalKm, done, skipped, manual };
     }
 
@@ -1708,10 +1708,7 @@
             </div>
           </div>
           <div class="hero-actions">
-            ${!isPreStartToday && canEdit() && todayInfo.planDay.km > 0 ? `
-              <button class="btn ${todayInfo.done ? '' : 'primary'}" onclick="toggleDayStatus('${today}', '${todayInfo.done ? '' : 'done'}')">
-                ${todayInfo.done ? 'Undo Done' : 'Mark Done'}
-              </button>
+            ${!isPreStartToday && canEdit() && todayInfo.planDay.km > 0 && !todayInfo.done ? `
               <button class="btn ghost" onclick="toggleDayStatus('${today}', '${todayInfo.skipped ? '' : 'skipped'}')">
                 ${todayInfo.skipped ? 'Restore' : 'Skip Today'}
               </button>
@@ -2073,14 +2070,12 @@
                         <div>
                           <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Baseline</span>' : ''}</div>
                           <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
-                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px" class="mono">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''}</div>` : ''}
+                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
                         </div>
                       </div>
                       <div class="plan-day-right">
                         ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
-                        ${info.planDay.km > 0 && canEdit() && !info.preStart ? `
-                          <button class="btn sm ${info.done ? 'primary' : ''}" onclick="toggleDayStatus('${info.date}', '${info.done ? '' : 'done'}')">${info.done ? '✓' : 'Done'}</button>
-                        ` : info.done ? '<span class="pill ok">✓</span>' : ''}
+                        ${info.done ? '<span class="pill ok">✓</span>' : info.skipped ? '<span class="pill warn">Skipped</span>' : ''}
                       </div>
                     </div>
                   `).join('')}
