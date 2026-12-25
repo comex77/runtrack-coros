@@ -1,7 +1,7 @@
 {
-  "name": "RunTrack COROS",
-  "short_name": "RunTrack",
-  "description": "COROS running tracker for 8-week Sub 45 10K and 12-week Sub 1:40 Half Marathon training.",
+  "name": "Maru Running Tracker",
+  "short_name": "Maru Run",
+  "description": "Maru Running Tracker — COROS tracker for 8-week Sub 45 10K and 12-week Sub 1:40 Half Marathon training.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

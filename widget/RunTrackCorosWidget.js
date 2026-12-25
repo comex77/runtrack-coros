@@ -17,7 +17,7 @@ const w = new ListWidget();
 w.backgroundColor = new Color('#0b0d11');
 w.setPadding(14, 14, 14, 14);
 
-const title = w.addText('RUNTRACK · COROS');
+const title = w.addText('MARU RUNNING TRACKER');
 title.font = Font.boldSystemFont(10);
 title.textColor = new Color('#38bdf8');
 w.addSpacer(6);

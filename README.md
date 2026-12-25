@@ -1,4 +1,4 @@
-# RunTrack COROS
+# Maru Running Tracker
 
 A **clean, simple running tracker** inspired by `runtrackiwe`, built specifically for **COROS** watches with zero monthly subscriptions.
 
