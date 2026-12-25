@@ -1454,7 +1454,21 @@
         ? `<div class="next-strip"><span><strong>First Scheduled Run (${firstPlanRun.date}):</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
         : `<div class="next-strip"><span><strong>Tomorrow (${DAY_LABELS[nextDayIdx]}):</strong> ${esc(tomorrowInfo.planDay.title)}</span><span class="mono">${tomorrowInfo.planDay.km > 0 ? `${tomorrowInfo.planDay.km} km · ${esc(tomorrowInfo.planDay.pace)}` : 'Rest Day'}</span></div>`;
 
-      const selectedDay = overviewDayIdx != null && weekDays[overviewDayIdx] ? weekDays[overviewDayIdx] : null;
+      // Current calendar week (Mon-Sun) for Baseline pre-start view
+      const calMon = mondayOfIso(today);
+      const calWeekDays = DAY_LABELS.map((_, i) => {
+        const dStr = addDaysIso(calMon, i);
+        const dRuns = runMap.get(dStr) || [];
+        const dKm = Number(dRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0).toFixed(1));
+        return { date: dStr, dayRuns: dRuns, totalKm: dKm, done: dKm > 0 };
+      });
+      const calWeekKm = calWeekDays.reduce((s, d) => s + d.totalKm, 0);
+      const calWeekRuns = calWeekDays.reduce((s, d) => s + d.dayRuns.length, 0);
+      const calWeekBarPct = Math.min(100, Math.round((calWeekKm / 30) * 100));
+
+      const selectedDay = overviewDayIdx != null
+        ? (isPreStartToday ? calWeekDays[overviewDayIdx] : weekDays[overviewDayIdx])
+        : null;
 
       $('#overview-content').innerHTML = `
         ${showCountdownBanner ? `
@@ -1516,35 +1530,70 @@
         </div>
 
         <!-- Weekly Progress + Tap Any Day for Menu -->
-        <div class="card">
-          <div class="week-row">
-            <div>
-              <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} Menu · Tap a day to preview</div>
-              <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
-            </div>
-            <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
-          <div class="week-days">
-            ${weekDays.map((d, i) => `
-              <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
-                <span>${DAY_LABELS[i]}</span>
-                <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
-              </button>
-            `).join('')}
-          </div>
-          ${selectedDay ? `
-            <div class="day-preview">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-                <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
-                ${selectedDay.preStart ? '<span class="pill baseline">Pre-start</span>' : typeBadge(selectedDay.planDay.type)}
+        ${isPreStartToday ? `
+          <div class="card">
+            <div class="week-row">
+              <div>
+                <div class="card-title" style="margin-bottom:4px">This Week (Baseline · ${calMon} → ${addDaysIso(calMon, 6)})</div>
+                <div class="week-big mono">${calWeekKm.toFixed(1)} <span>km · ${calWeekRuns} run${calWeekRuns === 1 ? '' : 's'}</span></div>
               </div>
-              <div style="font-size:12px;color:var(--text-2)">
-                ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
-              </div>
+              <span class="pill baseline mono">Baseline</span>
             </div>
-          ` : ''}
-        </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${calWeekBarPct}%;background:var(--baseline)"></div></div>
+            <div class="week-days">
+              ${calWeekDays.map((d, i) => `
+                <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''}" onclick="selectOverviewDay(${i})">
+                  <span>${DAY_LABELS[i]}</span>
+                  <span class="d-km">${d.done ? d.totalKm.toFixed(1) : '·'}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${selectedDay ? `
+              <div class="day-preview">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                  <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date})</strong>
+                  <span class="pill ${selectedDay.done ? 'ok' : 'baseline'}">${selectedDay.done ? `${selectedDay.totalKm.toFixed(1)} km logged` : 'No run logged'}</span>
+                </div>
+                ${selectedDay.dayRuns.length ? selectedDay.dayRuns.map((r) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:12px;cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+                    <span style="font-weight:600">${esc(r.name)} →</span>
+                    <span class="mono" style="color:var(--muted)">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km</span>
+                  </div>
+                `).join('') : '<div style="font-size:12px;color:var(--muted)">Rest or optional easy Baseline run before 1 Jan 2027.</div>'}
+              </div>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="card">
+            <div class="week-row">
+              <div>
+                <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} Menu · Tap a day to preview</div>
+                <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
+              </div>
+              <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
+            <div class="week-days">
+              ${weekDays.map((d, i) => `
+                <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
+                  <span>${DAY_LABELS[i]}</span>
+                  <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${selectedDay ? `
+              <div class="day-preview">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                  <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
+                  ${selectedDay.preStart ? '<span class="pill baseline">Pre-start</span>' : typeBadge(selectedDay.planDay.type)}
+                </div>
+                <div style="font-size:12px;color:var(--text-2)">
+                  ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `}
 
         <!-- Recovery Glance -->
         <div class="grid-3" style="cursor:pointer" onclick="switchTab('recovery')" title="Open Recovery tab">
