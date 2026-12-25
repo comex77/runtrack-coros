@@ -1,18 +1,18 @@
 {
   "name": "RunTrack COROS",
   "short_name": "RunTrack",
-  "description": "Simple COROS running tracker for 8-week Sub 45 10K and 12-week Sub 1:40 Half Marathon training.",
+  "description": "COROS running tracker for 8-week Sub 45 10K and 12-week Sub 1:40 Half Marathon training.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f8fa",
-  "theme_color": "#0ea5e9",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "logo.jpg?v=1",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
