@@ -1,7 +1,7 @@
 {
   "name": "RunTrack COROS",
   "short_name": "RunTrack",
-  "description": "Simple COROS running tracker for Sub 40 10K and Sub 1:40 Half Marathon training.",
+  "description": "Simple COROS running tracker for 8-week Sub 45 10K and 12-week Sub 1:40 Half Marathon training.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
