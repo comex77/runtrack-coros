@@ -539,6 +539,36 @@
     .shoe-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
     .shoe-row:last-child { border-bottom: none; }
     .shoe-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .shoe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 8px; }
+    @media (max-width: 440px) { .shoe-grid { grid-template-columns: 1fr; } }
+    .shoe-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+    .shoe-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .shoe-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pb-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .pb-strip span { color: var(--muted); }
+    .pb-strip strong { color: var(--text); font-weight: 700; margin-left: 4px; }
 
     /* Forms */
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
@@ -1231,6 +1261,8 @@
     let currentTab = 'overview';
     let expandedWeek = null;
     let overviewDayIdx = null;
+    let shoesExpanded = false;
+    let showAllRecentRuns = false;
 
     function loadState() {
       try {
@@ -1474,21 +1506,8 @@
 
       // Latest recovery glance
       const latestRec = (appData.recovery || [])[0] || {};
-      const recentRuns = runs.slice(0, 6);
+      const recentRuns = runs.slice(0, showAllRecentRuns ? 10 : 4);
       const baseStats = getBaselineStats();
-
-      // Weekly volume bars (plan runs only)
-      const start = getPhaseMonday(phaseId);
-      const weekBars = plan.schedule.map((w, wi) => {
-        const ws = addDaysIso(start, wi * 7);
-        const we = addDaysIso(ws, 6);
-        const target = w.days.reduce((s, d) => s + d.km, 0);
-        const actual = runs
-          .filter((r) => !isBaselineRun(r) && r.date >= ws && r.date <= we)
-          .reduce((s, r) => s + Number(r.distance_km || 0), 0);
-        return { label: `W${w.week}`, target, actual: Number(actual.toFixed(1)) };
-      });
-      const maxKm = Math.max(20, ...weekBars.map((b) => Math.max(b.target, b.actual)));
 
       // Race time predictor (Riegel formula)
       const pbs = appData.ytd?.pbs || {};
@@ -1507,21 +1526,22 @@
           .reduce((sum, r) => sum + Number(r.distance_km || 0), 0);
         return { ...s, totalKm: Number((Number(s.baseKm || 0) + tagged).toFixed(1)) };
       });
+      const totalShoeKm = Math.round(shoeTotals.reduce((s, x) => s + x.totalKm, 0));
+      const overMaxShoes = shoeTotals.filter((s) => s.totalKm >= (s.maxKm || 600)).length;
 
       const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
       const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
-      const showCountdownBanner = phaseId === '10k' && daysUntilStart > 0;
-      const isPreStartToday = showCountdownBanner;
+      const isPreStartToday = phaseId === '10k' && daysUntilStart > 0;
 
       // Active menu for Today's Menu card
       const menuTitle = isPreStartToday ? 'Baseline Easy Run (Optional)' : todayInfo.planDay.title;
       const menuNote = isPreStartToday
-        ? `Pre-plan baseline week (${daysUntilStart} day${daysUntilStart === 1 ? '' : 's'} until 1 Jan 2027). Keep legs loose with an easy Zone 2 run or rest.`
+        ? `Any run before 1 Jan 2027 counts as Baseline (${daysUntilStart}d to plan start). Keep it easy or rest.`
         : todayInfo.planDay.note;
       const menuDist = isPreStartToday ? 'Easy' : (todayInfo.planDay.km > 0 ? `${todayInfo.planDay.km} km` : 'Rest');
       const menuPace = isPreStartToday ? '5:50–6:10' : todayInfo.planDay.pace;
       const menuBadge = isPreStartToday
-        ? '<span class="pill baseline">Baseline</span>'
+        ? `<span class="pill baseline mono">Baseline · ${daysUntilStart}d left</span>`
         : todayInfo.done
           ? '<span class="pill ok">✓ Completed</span>'
           : todayInfo.skipped
@@ -1530,7 +1550,7 @@
 
       const firstPlanRun = weekDays.find((d) => !d.preStart && d.planDay.km > 0) || weekDays[5];
       const nextStripHtml = isPreStartToday
-        ? `<div class="next-strip"><span><strong>First Scheduled Run (${firstPlanRun.date}):</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
+        ? `<div class="next-strip"><span><strong>Starts ${firstPlanRun.date}:</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
         : `<div class="next-strip"><span><strong>Tomorrow (${DAY_LABELS[nextDayIdx]}):</strong> ${esc(tomorrowInfo.planDay.title)}</span><span class="mono">${tomorrowInfo.planDay.km > 0 ? `${tomorrowInfo.planDay.km} km · ${esc(tomorrowInfo.planDay.pace)}` : 'Rest Day'}</span></div>`;
 
       // Current calendar week (Mon-Sun) for Baseline pre-start view
@@ -1550,15 +1570,6 @@
         : null;
 
       $('#overview-content').innerHTML = `
-        ${showCountdownBanner ? `
-          <div class="banner baseline-banner">
-            <div>
-              <strong>Plan starts ${getPhaseStart(phaseId)} (${daysUntilStart} day${daysUntilStart === 1 ? '' : 's'} to go)</strong>
-              <span>Any run before 1 Jan 2027 counts as Baseline. Mon–Sat schedule (Tue/Thu speedwork, Sun rest) begins 1 Jan 2027.</span>
-            </div>
-            <span class="pill baseline mono">Baseline Phase</span>
-          </div>
-        ` : ''}
         ${showSwitchBanner ? `
           <div class="banner">
             <div>
@@ -1573,8 +1584,8 @@
         <div class="hero-card">
           <div class="hero-top">
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-              <span class="pill accent">Today's Menu · ${todayLabel}</span>
-              <span class="pill">W${weekObj.week}/${plan.weeks} · ${plan.shortName}</span>
+              <span class="pill accent">Today · ${todayLabel}</span>
+              ${!isPreStartToday ? `<span class="pill">W${weekObj.week}/${plan.weeks} · ${plan.shortName}</span>` : ''}
             </div>
             ${menuBadge}
           </div>
@@ -1608,15 +1619,15 @@
           ${nextStripHtml}
         </div>
 
-        <!-- Weekly Progress + Tap Any Day for Menu -->
+        <!-- Weekly Progress + Tap Any Day -->
         ${isPreStartToday ? `
           <div class="card">
             <div class="week-row">
               <div>
-                <div class="card-title" style="margin-bottom:4px">This Week (Baseline · ${calMon} → ${addDaysIso(calMon, 6)})</div>
+                <div class="card-title" style="margin-bottom:4px">This Week · Baseline</div>
                 <div class="week-big mono">${calWeekKm.toFixed(1)} <span>km · ${calWeekRuns} run${calWeekRuns === 1 ? '' : 's'}</span></div>
               </div>
-              <span class="pill baseline mono">Baseline</span>
+              <span class="pill baseline mono">${baseStats.count} total</span>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${calWeekBarPct}%;background:var(--baseline)"></div></div>
             <div class="week-days">
@@ -1646,7 +1657,7 @@
           <div class="card">
             <div class="week-row">
               <div>
-                <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} Menu · Tap a day to preview</div>
+                <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} · Tap a day</div>
                 <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
               </div>
               <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
@@ -1664,7 +1675,7 @@
               <div class="day-preview">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
                   <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
-                  ${selectedDay.preStart ? '<span class="pill baseline">Pre-start</span>' : typeBadge(selectedDay.planDay.type)}
+                  ${selectedDay.preStart ? '<span class="pill baseline">Baseline</span>' : typeBadge(selectedDay.planDay.type)}
                 </div>
                 <div style="font-size:12px;color:var(--text-2)">
                   ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
@@ -1679,27 +1690,24 @@
           <div class="rec-tile">
             <div class="metric-label">Sleep</div>
             <div class="val mono">${fmtSleep(latestRec.sleep_min)}</div>
-            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'Tap for details →'}</div>
+            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'Recovery →'}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Resting HR</div>
             <div class="val mono">${latestRec.rhr ? `${latestRec.rhr} bpm` : '—'}</div>
-            <div class="hint">COROS morning</div>
+            <div class="hint">Morning</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">HRV</div>
             <div class="val mono">${latestRec.hrv ? `${latestRec.hrv} ms` : '—'}</div>
-            <div class="hint">${latestRec.hrv >= 60 ? 'Well recovered' : latestRec.hrv ? 'Easy day focus' : 'Overnight avg'}</div>
+            <div class="hint">${latestRec.hrv >= 60 ? 'Ready' : latestRec.hrv ? 'Easy day' : 'Overnight'}</div>
           </div>
         </div>
 
         <!-- Recent Runs -->
         <div class="card">
           <div class="card-header">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <div class="card-title">Recent Runs</div>
-              ${baseStats.count > 0 ? `<span class="pill baseline mono">Baseline: ${baseStats.count} · ${baseStats.km} km</span>` : ''}
-            </div>
+            <div class="card-title">Recent Runs</div>
             <span class="pill mono">${runs.length} synced</span>
           </div>
           <div class="run-list">
@@ -1710,7 +1718,6 @@
                   <div class="run-meta">
                     <span class="mono">${r.date}</span>
                     ${r.avg_hr ? `<span class="mono">${r.avg_hr} bpm</span>` : ''}
-                    ${r.cardiac_drift_pct != null ? `<span class="mono">Drift ${r.cardiac_drift_pct}%</span>` : ''}
                   </div>
                 </div>
                 <div class="run-stat">
@@ -1720,82 +1727,79 @@
               </div>
             `).join('') : '<div class="empty">No runs synced yet.</div>'}
           </div>
-        </div>
-
-        <!-- Weekly Mileage Chart -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">${plan.name} · Weekly Volume</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              ${baseStats.count > 0 ? `<span class="pill baseline mono">Baseline ${baseStats.km} km</span>` : ''}
-              <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
+          ${runs.length > 4 ? `
+            <div style="margin-top:8px;text-align:center">
+              <button class="btn ghost sm" onclick="toggleRecentRuns()">${showAllRecentRuns ? 'Show less' : `Show more (${Math.min(10, runs.length)})`}</button>
             </div>
-          </div>
-          <svg viewBox="0 0 560 180" class="bar-chart">
-            ${weekBars.map((b, i) => {
-              const slot = 560 / weekBars.length;
-              const bw = Math.min(28, slot * 0.56);
-              const x = i * slot + (slot - bw) / 2;
-              const th = (b.target / maxKm) * 136;
-              const ah = (b.actual / maxKm) * 136;
-              return `
-                <rect x="${x}" y="${150 - th}" width="${bw}" height="${Math.max(2, th)}" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
-                ${ah > 0 ? `<rect x="${x}" y="${150 - ah}" width="${bw}" height="${Math.max(4, ah)}" rx="6" fill="var(--accent)" />` : ''}
-                <text x="${x + bw / 2}" y="170" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">${b.label}</text>
-              `;
-            }).join('')}
-          </svg>
+          ` : ''}
         </div>
 
-        <!-- Race Predictor & Best Efforts -->
+        <!-- Race Predictor & Best Efforts (Compact) -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Race Time Predictor</div>
-            <span class="pill">Riegel estimate</span>
+            <div class="card-title">Race Predictor</div>
+            <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
           </div>
-          <div class="pred-grid" style="margin-bottom:12px">
+          <div class="pred-grid">
             <div class="pred-box">
               <div class="metric-label">Projected 10K</div>
               <div class="pred-time mono">${pred10k ? fmtTime(pred10k) : '—'}</div>
-              <div style="font-size:12px;color:${pred10k && pred10k <= 2700 ? 'var(--ok)' : 'var(--muted)'}">
-                ${pred10k ? (pred10k <= 2700 ? 'On pace for Sub 45!' : `${fmtTime(pred10k - 2700)} to Sub 45`) : 'Sync a 5K+ effort'}
+              <div style="font-size:11px;color:${pred10k && pred10k <= 2700 ? 'var(--ok)' : 'var(--muted)'}">
+                ${pred10k ? (pred10k <= 2700 ? 'On pace for Sub 45!' : `${fmtTime(pred10k - 2700)} to Sub 45`) : 'Sync 5K+ run'}
               </div>
             </div>
             <div class="pred-box">
               <div class="metric-label">Projected HM</div>
               <div class="pred-time mono">${predHm ? fmtTime(predHm) : '—'}</div>
-              <div style="font-size:12px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
-                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync a 5K+ effort'}
+              <div style="font-size:11px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
+                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync 5K+ run'}
               </div>
             </div>
           </div>
-          <div class="grid-3">
-            <div class="pred-box"><div class="metric-label">Fastest 1K</div><div class="metric-val mono">${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</div></div>
-            <div class="pred-box"><div class="metric-label">Fastest 5K</div><div class="metric-val mono">${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</div></div>
-            <div class="pred-box"><div class="metric-label">Fastest 10K</div><div class="metric-val mono">${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</div></div>
+          <div class="pb-strip mono">
+            <div><span>1K</span><strong>${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</strong></div>
+            <div><span>5K</span><strong>${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</strong></div>
+            <div><span>10K</span><strong>${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</strong></div>
           </div>
         </div>
 
-        <!-- Shoe Rotation -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Shoe Rotation</div>
-            <span class="pill mono">${shoeTotals.length} pairs</span>
-          </div>
-          ${shoeTotals.length ? shoeTotals.map((s) => {
-            const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
-            return `
-              <div class="shoe-row">
-                <div class="shoe-top">
-                  <span>${esc(s.name)}</span>
-                  <span class="mono" style="color:${pct >= 100 ? 'var(--danger)' : 'var(--muted)'}">${s.totalKm} / ${s.maxKm} km</span>
-                </div>
-                <div class="progress-track" style="margin:0;height:7px">
-                  <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
-                </div>
+        <!-- Shoe Rotation (Collapsible) -->
+        <div class="week-card ${shoesExpanded ? 'open' : ''}">
+          <button class="week-head" onclick="toggleShoes()">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-weight:800;font-size:14px">Shoe Rotation</span>
+                <span class="pill mono">${shoeTotals.length} pairs</span>
+                ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
               </div>
-            `;
-          }).join('') : '<div class="empty">No shoes added yet.</div>'}
+              <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
+                ${totalShoeKm.toLocaleString()} km total · Tap to ${shoesExpanded ? 'hide' : 'view all'}
+              </div>
+            </div>
+            <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          ${shoesExpanded ? `
+            <div class="week-body" style="padding-bottom:14px">
+              ${shoeTotals.length ? `
+                <div class="shoe-grid">
+                  ${shoeTotals.map((s) => {
+                    const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
+                    return `
+                      <div class="shoe-mini">
+                        <div class="shoe-mini-top">
+                          <span class="shoe-mini-name">${esc(s.name)}</span>
+                          <span class="mono" style="flex-shrink:0;color:${pct >= 100 ? 'var(--danger)' : 'var(--muted)'}">${s.totalKm}/${s.maxKm}</span>
+                        </div>
+                        <div class="progress-track" style="margin:0;height:5px">
+                          <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : '<div class="empty">No shoes added yet.</div>'}
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -2322,6 +2326,16 @@
 
     function selectOverviewDay(idx) {
       overviewDayIdx = overviewDayIdx === idx ? null : idx;
+      renderOverview();
+    }
+
+    function toggleShoes() {
+      shoesExpanded = !shoesExpanded;
+      renderOverview();
+    }
+
+    function toggleRecentRuns() {
+      showAllRecentRuns = !showAllRecentRuns;
       renderOverview();
     }
 
