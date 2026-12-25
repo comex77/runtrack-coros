@@ -578,17 +578,17 @@
 
     <!-- Desktop Navigation -->
     <nav class="desktop-nav" aria-label="Main navigation">
-      <button class="nav-btn active" data-tab="today">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        Today
+      <button class="nav-btn active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Overview
       </button>
-      <button class="nav-btn" data-tab="plan">
+      <button class="nav-btn" data-tab="schedule">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Plan
+        Schedule
       </button>
-      <button class="nav-btn" data-tab="stats">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
-        Stats
+      <button class="nav-btn" data-tab="recovery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Recovery
       </button>
       <button class="nav-btn" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -596,20 +596,20 @@
       </button>
     </nav>
 
-    <!-- TAB: TODAY -->
     <main>
-      <section class="tab-pane active" id="pane-today">
-        <div class="stack" id="today-content"></div>
+      <!-- TAB: OVERVIEW -->
+      <section class="tab-pane active" id="pane-overview">
+        <div class="stack" id="overview-content"></div>
       </section>
 
-      <!-- TAB: PLAN -->
-      <section class="tab-pane" id="pane-plan">
-        <div class="stack" id="plan-content"></div>
+      <!-- TAB: SCHEDULE -->
+      <section class="tab-pane" id="pane-schedule">
+        <div class="stack" id="schedule-content"></div>
       </section>
 
-      <!-- TAB: STATS -->
-      <section class="tab-pane" id="pane-stats">
-        <div class="stack" id="stats-content"></div>
+      <!-- TAB: RECOVERY -->
+      <section class="tab-pane" id="pane-recovery">
+        <div class="stack" id="recovery-content"></div>
       </section>
 
       <!-- TAB: SETTINGS -->
@@ -621,17 +621,17 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav" aria-label="Bottom navigation">
-    <button class="nav-btn active" data-tab="today">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-      Today
+    <button class="nav-btn active" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Overview
     </button>
-    <button class="nav-btn" data-tab="plan">
+    <button class="nav-btn" data-tab="schedule">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Plan
+      Schedule
     </button>
-    <button class="nav-btn" data-tab="stats">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
-      Stats
+    <button class="nav-btn" data-tab="recovery">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Recovery
     </button>
     <button class="nav-btn" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
@@ -1127,7 +1127,7 @@
 
     let state = loadState();
     let appData = loadDataCache() || buildDemoData();
-    let currentTab = 'today';
+    let currentTab = 'overview';
     let expandedWeek = null;
 
     function loadState() {
@@ -1337,16 +1337,17 @@
       applyTheme();
       updateSyncBadge();
       $('#app-subtitle').textContent = `${state.athleteName ? state.athleteName + ' · ' : ''}${PLANS[state.activePhase].shortName}`;
-      renderToday();
-      renderPlan();
-      renderStats();
+      renderOverview();
+      renderSchedule();
+      renderRecovery();
       renderSettings();
     }
 
-    function renderToday() {
+    function renderOverview() {
       const today = appData.today_local || todayIso();
       const phaseId = state.activePhase;
       const plan = PLANS[phaseId];
+      const runs = appData.runs || [];
       const runMap = runsByDate();
       const wkIdx = getCurrentWeekIndex(phaseId);
       const weekObj = plan.schedule[wkIdx];
@@ -1360,22 +1361,54 @@
       const doneWeekKm = weekDays.reduce((s, d) => s + d.totalKm, 0);
       const weekPct = targetWeekKm > 0 ? Math.min(100, Math.round((doneWeekKm / targetWeekKm) * 100)) : 0;
 
-      // Recovery latest
+      // Latest recovery glance
       const latestRec = (appData.recovery || [])[0] || {};
-      const recentRuns = (appData.runs || []).slice(0, 6);
+      const recentRuns = runs.slice(0, 6);
+      const baseStats = getBaselineStats();
+
+      // Weekly volume bars (plan runs only)
+      const start = getPhaseMonday(phaseId);
+      const weekBars = plan.schedule.map((w, wi) => {
+        const ws = addDaysIso(start, wi * 7);
+        const we = addDaysIso(ws, 6);
+        const target = w.days.reduce((s, d) => s + d.km, 0);
+        const actual = runs
+          .filter((r) => !isBaselineRun(r) && r.date >= ws && r.date <= we)
+          .reduce((s, r) => s + Number(r.distance_km || 0), 0);
+        return { label: `W${w.week}`, target, actual: Number(actual.toFixed(1)) };
+      });
+      const maxKm = Math.max(20, ...weekBars.map((b) => Math.max(b.target, b.actual)));
+
+      // Race time predictor (Riegel formula)
+      const pbs = appData.ytd?.pbs || {};
+      const baseEffort = pbs.fastest_5k
+        ? { dist: 5, time: pbs.fastest_5k.est_time_s }
+        : pbs.fastest_10k
+          ? { dist: 10, time: pbs.fastest_10k.est_time_s }
+          : null;
+      const pred10k = baseEffort ? Math.round(baseEffort.time * Math.pow(10 / baseEffort.dist, 1.06)) : null;
+      const predHm = baseEffort ? Math.round(baseEffort.time * Math.pow(21.0975 / baseEffort.dist, 1.06)) : null;
+
+      // Shoe mileage totals
+      const shoeTotals = (state.shoes || []).map((s) => {
+        const tagged = runs
+          .filter((r) => state.runShoes[r.id] === s.id)
+          .reduce((sum, r) => sum + Number(r.distance_km || 0), 0);
+        return { ...s, totalKm: Number((Number(s.baseKm || 0) + tagged).toFixed(1)) };
+      });
 
       const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
       const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
       const showCountdownBanner = phaseId === '10k' && daysUntilStart > 0;
 
-      $('#today-content').innerHTML = `
+      $('#overview-content').innerHTML = `
         ${showCountdownBanner ? `
-          <div class="banner">
+          <div class="banner baseline-banner">
             <div>
               <strong>Plan starts ${getPhaseStart(phaseId)} (${daysUntilStart} day${daysUntilStart === 1 ? '' : 's'} to go)</strong>
-              <span>Keep runs easy this week — Mon–Sat schedule (Tue/Thu speedwork, Sun rest) begins Friday 1 Jan 2027.</span>
+              <span>Any run before 1 Jan 2027 counts as Baseline. Mon–Sat schedule (Tue/Thu speedwork, Sun rest) begins 1 Jan 2027.</span>
             </div>
-            <span class="pill mono">W1 Ready</span>
+            <span class="pill baseline mono">Baseline Phase</span>
           </div>
         ` : ''}
         ${showSwitchBanner ? `
@@ -1422,7 +1455,7 @@
                 ${todayInfo.skipped ? 'Restore' : 'Skip Today'}
               </button>
             ` : ''}
-            <button class="btn ghost" style="margin-left:auto" onclick="switchTab('plan')">View Full Plan →</button>
+            <button class="btn ghost" style="margin-left:auto" onclick="switchTab('schedule')">Full Schedule →</button>
           </div>
         </div>
 
@@ -1446,17 +1479,17 @@
           </div>
         </div>
 
-        <!-- Recovery Pills -->
-        <div class="grid-3">
+        <!-- Recovery Glance -->
+        <div class="grid-3" style="cursor:pointer" onclick="switchTab('recovery')" title="Open Recovery tab">
           <div class="rec-tile">
             <div class="metric-label">Sleep</div>
             <div class="val mono">${fmtSleep(latestRec.sleep_min)}</div>
-            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'From COROS'}</div>
+            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'Tap for details →'}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Resting HR</div>
             <div class="val mono">${latestRec.rhr ? `${latestRec.rhr} bpm` : '—'}</div>
-            <div class="hint">Daily baseline</div>
+            <div class="hint">COROS morning</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">HRV</div>
@@ -1470,9 +1503,9 @@
           <div class="card-header">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <div class="card-title">Recent Runs</div>
-              ${getBaselineStats().count > 0 ? `<span class="pill baseline mono">Baseline: ${getBaselineStats().count} · ${getBaselineStats().km} km</span>` : ''}
+              ${baseStats.count > 0 ? `<span class="pill baseline mono">Baseline: ${baseStats.count} · ${baseStats.km} km</span>` : ''}
             </div>
-            <button class="btn ghost sm" onclick="switchTab('stats')">See Stats →</button>
+            <span class="pill mono">${runs.length} synced</span>
           </div>
           <div class="run-list">
             ${recentRuns.length ? recentRuns.map((r) => `
@@ -1493,10 +1526,86 @@
             `).join('') : '<div class="empty">No runs synced yet.</div>'}
           </div>
         </div>
+
+        <!-- Weekly Mileage Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${plan.name} · Weekly Volume</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${baseStats.count > 0 ? `<span class="pill baseline mono">Baseline ${baseStats.km} km</span>` : ''}
+              <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 560 180" class="bar-chart">
+            ${weekBars.map((b, i) => {
+              const slot = 560 / weekBars.length;
+              const bw = Math.min(28, slot * 0.56);
+              const x = i * slot + (slot - bw) / 2;
+              const th = (b.target / maxKm) * 136;
+              const ah = (b.actual / maxKm) * 136;
+              return `
+                <rect x="${x}" y="${150 - th}" width="${bw}" height="${Math.max(2, th)}" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
+                ${ah > 0 ? `<rect x="${x}" y="${150 - ah}" width="${bw}" height="${Math.max(4, ah)}" rx="6" fill="var(--accent)" />` : ''}
+                <text x="${x + bw / 2}" y="170" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">${b.label}</text>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+
+        <!-- Race Predictor & Best Efforts -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Race Time Predictor</div>
+            <span class="pill">Riegel estimate</span>
+          </div>
+          <div class="pred-grid" style="margin-bottom:12px">
+            <div class="pred-box">
+              <div class="metric-label">Projected 10K</div>
+              <div class="pred-time mono">${pred10k ? fmtTime(pred10k) : '—'}</div>
+              <div style="font-size:12px;color:${pred10k && pred10k <= 2700 ? 'var(--ok)' : 'var(--muted)'}">
+                ${pred10k ? (pred10k <= 2700 ? 'On pace for Sub 45!' : `${fmtTime(pred10k - 2700)} to Sub 45`) : 'Sync a 5K+ effort'}
+              </div>
+            </div>
+            <div class="pred-box">
+              <div class="metric-label">Projected HM</div>
+              <div class="pred-time mono">${predHm ? fmtTime(predHm) : '—'}</div>
+              <div style="font-size:12px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
+                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync a 5K+ effort'}
+              </div>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="pred-box"><div class="metric-label">Fastest 1K</div><div class="metric-val mono">${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</div></div>
+            <div class="pred-box"><div class="metric-label">Fastest 5K</div><div class="metric-val mono">${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</div></div>
+            <div class="pred-box"><div class="metric-label">Fastest 10K</div><div class="metric-val mono">${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</div></div>
+          </div>
+        </div>
+
+        <!-- Shoe Rotation -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Shoe Rotation</div>
+            <span class="pill mono">${shoeTotals.length} pairs</span>
+          </div>
+          ${shoeTotals.length ? shoeTotals.map((s) => {
+            const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
+            return `
+              <div class="shoe-row">
+                <div class="shoe-top">
+                  <span>${esc(s.name)}</span>
+                  <span class="mono" style="color:${pct >= 100 ? 'var(--danger)' : 'var(--muted)'}">${s.totalKm} / ${s.maxKm} km</span>
+                </div>
+                <div class="progress-track" style="margin:0;height:7px">
+                  <div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="empty">No shoes added yet.</div>'}
+        </div>
       `;
     }
 
-    function renderPlan() {
+    function renderSchedule() {
       const viewPhase = state.planViewPhase || state.activePhase;
       const plan = PLANS[viewPhase];
       const runMap = runsByDate();
@@ -1506,7 +1615,7 @@
 
       const phaseTotalKm = plan.schedule.reduce((s, w) => s + w.days.reduce((a, d) => a + d.km, 0), 0);
 
-      $('#plan-content').innerHTML = `
+      $('#schedule-content').innerHTML = `
         <div class="seg">
           <button class="${viewPhase === '10k' ? 'active' : ''}" onclick="setPlanView('10k')">
             Phase 1 · Sub 45 10K (8w)
@@ -1537,7 +1646,7 @@
               <div class="card-title">Speedwork · Every Tue & Thu</div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px">Alternating 5 days (odd wks) / 6 days (even wks), Mon–Sat. Sunday is always rest.</div>
             </div>
-            <span class="pill">${plan.shortName}</span>
+            <span class="pill interval">${plan.shortName}</span>
           </div>
           <div>
             ${plan.schedule.map((w, wi) => {
@@ -1547,9 +1656,9 @@
               return `
                 <div class="plan-day" style="padding:8px 0">
                   <div class="plan-day-left">
-                    <div class="plan-day-label mono" style="width:42px;color:${wi === curWk && state.activePhase === viewPhase ? 'var(--text)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
+                    <div class="plan-day-label mono" style="width:42px;color:${wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
                     <div>
-                      <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--muted)">(${esc(tue.planDay.pace)})</span></div>
+                      <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
                       <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
                     </div>
                   </div>
@@ -1591,14 +1700,14 @@
                       <div class="plan-day-left">
                         <div class="plan-day-label">${DAY_LABELS[di]}</div>
                         <div>
-                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)}</div>
+                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Pre-start</span>' : ''}</div>
                           <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
                           ${info.totalKm > 0 ? `<div style="font-size:11px;color:var(--ok);font-weight:700;margin-top:3px" class="mono">✓ Synced ${info.totalKm.toFixed(1)} km</div>` : ''}
                         </div>
                       </div>
                       <div class="plan-day-right">
                         ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
-                        ${info.planDay.km > 0 && canEdit() ? `
+                        ${info.planDay.km > 0 && canEdit() && !info.preStart ? `
                           <button class="btn sm ${info.done ? 'primary' : ''}" onclick="toggleDayStatus('${info.date}', '${info.done ? '' : 'done'}')">${info.done ? '✓' : 'Done'}</button>
                         ` : info.done ? '<span class="pill ok">✓</span>' : ''}
                       </div>
@@ -1612,37 +1721,38 @@
       `;
     }
 
-    function renderStats() {
-      const runs = appData.runs || [];
-      const recovery = (appData.recovery || []).slice().reverse();
-      const phaseId = state.activePhase;
-      const plan = PLANS[phaseId];
-      const start = getPhaseMonday(phaseId);
+    function renderRecovery() {
+      const recDesc = (appData.recovery || []).slice(0, 14);
+      const recAsc = recDesc.slice().reverse();
+      const latest = recDesc[0] || {};
 
-      // Weekly mileage bars
-      const baseStats = getBaselineStats();
-      const weekBars = plan.schedule.map((w, wi) => {
-        const ws = addDaysIso(start, wi * 7);
-        const we = addDaysIso(ws, 6);
-        const target = w.days.reduce((s, d) => s + d.km, 0);
-        const actual = runs
-          .filter((r) => !isBaselineRun(r) && r.date >= ws && r.date <= we)
-          .reduce((s, r) => s + Number(r.distance_km || 0), 0);
-        return { label: `W${w.week}`, target, actual: Number(actual.toFixed(1)) };
-      });
-      const maxKm = Math.max(20, ...weekBars.map((b) => Math.max(b.target, b.actual)));
+      const avg = (arr) => {
+        const clean = arr.filter((v) => v != null && Number.isFinite(v));
+        return clean.length ? Math.round(clean.reduce((s, v) => s + v, 0) / clean.length) : null;
+      };
+      const last7 = recDesc.slice(0, 7);
+      const avgRhr7 = avg(last7.map((d) => d.rhr));
+      const avgHrv7 = avg(last7.map((d) => d.hrv));
+      const avgSleep7 = avg(last7.map((d) => d.sleep_min));
 
-      // Race time predictor (Riegel formula from best >= 4.9km run)
-      const pbs = appData.ytd?.pbs || {};
-      const baseEffort = pbs.fastest_5k
-        ? { dist: 5, time: pbs.fastest_5k.est_time_s }
-        : pbs.fastest_10k
-          ? { dist: 10, time: pbs.fastest_10k.est_time_s }
-          : null;
-      const pred10k = baseEffort ? Math.round(baseEffort.time * Math.pow(10 / baseEffort.dist, 1.06)) : null;
-      const predHm = baseEffort ? Math.round(baseEffort.time * Math.pow(21.0975 / baseEffort.dist, 1.06)) : null;
+      // Simple Readiness indicator
+      let readyLabel = 'Steady Training';
+      let readyTone = 'accent';
+      let readyNote = 'Normal baseline — stick to the scheduled workout today.';
+      if (latest.sleep_min && latest.sleep_min < 330) {
+        readyLabel = 'Low Sleep · Keep Easy';
+        readyTone = 'warn';
+        readyNote = `Only ${fmtSleep(latest.sleep_min)} logged. Prioritize easy Zone 2 or extra rest tonight.`;
+      } else if (latest.rhr && avgRhr7 && latest.rhr >= avgRhr7 + 4) {
+        readyLabel = 'Elevated RHR · Easy Day';
+        readyTone = 'warn';
+        readyNote = `Resting HR (${latest.rhr} bpm) is +${latest.rhr - avgRhr7} bpm above 7-day avg (${avgRhr7}). Back off intensity.`;
+      } else if (latest.hrv && avgHrv7 && latest.hrv >= avgHrv7 && (!latest.sleep_min || latest.sleep_min >= 400)) {
+        readyLabel = 'Primed & Ready';
+        readyTone = 'ok';
+        readyNote = `HRV (${latest.hrv} ms) is on or above 7-day baseline (${avgHrv7} ms). Great day for quality work.`;
+      }
 
-      // Sparkline SVG helper
       const makeSpark = (vals, color) => {
         const clean = vals.filter((v) => v != null);
         if (clean.length < 2) return '<div class="empty">Not enough data yet</div>';
@@ -1660,106 +1770,76 @@
         </svg>`;
       };
 
-      // Shoe mileage totals
-      const shoeTotals = (state.shoes || []).map((s) => {
-        const tagged = runs
-          .filter((r) => state.runShoes[r.id] === s.id)
-          .reduce((sum, r) => sum + Number(r.distance_km || 0), 0);
-        return { ...s, totalKm: Number((Number(s.baseKm || 0) + tagged).toFixed(1)) };
-      });
-
-      $('#stats-content').innerHTML = `
-        <!-- Weekly Mileage Chart -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">${plan.name} · Weekly Volume</div>
-            <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
+      $('#recovery-content').innerHTML = `
+        <!-- Readiness Summary -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="pill ${readyTone}">${readyLabel}</span>
+            <span class="pill mono">${latest.date || 'No date'}</span>
           </div>
-          <svg viewBox="0 0 560 180" class="bar-chart">
-            ${weekBars.map((b, i) => {
-              const slot = 560 / weekBars.length;
-              const bw = Math.min(28, slot * 0.56);
-              const x = i * slot + (slot - bw) / 2;
-              const th = (b.target / maxKm) * 136;
-              const ah = (b.actual / maxKm) * 136;
-              return `
-                <rect x="${x}" y="${150 - th}" width="${bw}" height="${Math.max(2, th)}" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
-                ${ah > 0 ? `<rect x="${x}" y="${150 - ah}" width="${bw}" height="${Math.max(4, ah)}" rx="6" fill="var(--accent)" />` : ''}
-                <text x="${x + bw / 2}" y="170" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">${b.label}</text>
-              `;
-            }).join('')}
-          </svg>
+          <div class="hero-title" style="font-size:21px">Daily Readiness</div>
+          <p class="hero-desc" style="margin-bottom:0">${esc(readyNote)}</p>
         </div>
 
-        <!-- Race Predictor -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Race Time Predictor</div>
-            <span class="pill">Riegel estimate</span>
+        <!-- 4 Morning KPIs -->
+        <div class="grid-2">
+          <div class="rec-tile">
+            <div class="metric-label">Sleep (Last Night)</div>
+            <div class="val mono">${fmtSleep(latest.sleep_min)}</div>
+            <div class="hint">${avgSleep7 ? `7d avg ${fmtSleep(avgSleep7)}` : 'From COROS'}</div>
           </div>
-          <div class="pred-grid">
-            <div class="pred-box">
-              <div class="metric-label">Projected 10K</div>
-              <div class="pred-time mono">${pred10k ? fmtTime(pred10k) : '—'}</div>
-              <div style="font-size:12px;color:${pred10k && pred10k <= 2400 ? 'var(--ok)' : 'var(--muted)'}">
-                ${pred10k ? (pred10k <= 2400 ? 'On pace for Sub 40!' : `${fmtTime(pred10k - 2400)} to Sub 40`) : 'Sync a 5K+ effort'}
-              </div>
-            </div>
-            <div class="pred-box">
-              <div class="metric-label">Projected HM</div>
-              <div class="pred-time mono">${predHm ? fmtTime(predHm) : '—'}</div>
-              <div style="font-size:12px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
-                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync a 5K+ effort'}
-              </div>
-            </div>
+          <div class="rec-tile">
+            <div class="metric-label">Resting Heart Rate</div>
+            <div class="val mono">${latest.rhr ? `${latest.rhr} bpm` : '—'}</div>
+            <div class="hint">${avgRhr7 ? `7d avg ${avgRhr7} bpm` : 'Daily baseline'}</div>
+          </div>
+          <div class="rec-tile">
+            <div class="metric-label">Overnight HRV</div>
+            <div class="val mono">${latest.hrv ? `${latest.hrv} ms` : '—'}</div>
+            <div class="hint">${avgHrv7 ? `7d avg ${avgHrv7} ms` : 'Recovery status'}</div>
+          </div>
+          <div class="rec-tile">
+            <div class="metric-label">Daily Steps</div>
+            <div class="val mono">${latest.steps != null ? Number(latest.steps).toLocaleString() : '—'}</div>
+            <div class="hint">COROS activity</div>
           </div>
         </div>
 
-        <!-- Recovery Sparklines -->
+        <!-- 14-Day Sparklines -->
         <div class="grid-2">
           <div class="card">
             <div class="card-header">
               <div class="card-title">14-Day Resting HR</div>
-              <span class="pill mono">${recovery.at(-1)?.rhr ? `${recovery.at(-1).rhr} bpm` : '—'}</span>
+              <span class="pill mono">${avgRhr7 ? `7d ${avgRhr7} bpm` : '—'}</span>
             </div>
-            ${makeSpark(recovery.map((d) => d.rhr), '#f43f5e')}
+            ${makeSpark(recAsc.map((d) => d.rhr), '#f43f5e')}
           </div>
           <div class="card">
             <div class="card-header">
               <div class="card-title">14-Day HRV</div>
-              <span class="pill mono">${recovery.at(-1)?.hrv ? `${recovery.at(-1).hrv} ms` : '—'}</span>
+              <span class="pill mono">${avgHrv7 ? `7d ${avgHrv7} ms` : '—'}</span>
             </div>
-            ${makeSpark(recovery.map((d) => d.hrv), '#10b981')}
+            ${makeSpark(recAsc.map((d) => d.hrv), '#10b981')}
           </div>
         </div>
 
-        <!-- Personal Bests -->
+        <!-- 14-Day Recovery Log -->
         <div class="card">
-          <div class="card-header"><div class="card-title">Best Efforts</div></div>
-          <div class="grid-3">
-            <div class="pred-box"><div class="metric-label">Fastest 1K</div><div class="metric-val mono">${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</div></div>
-            <div class="pred-box"><div class="metric-label">Fastest 5K</div><div class="metric-val mono">${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</div></div>
-            <div class="pred-box"><div class="metric-label">Fastest 10K</div><div class="metric-val mono">${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</div></div>
+          <div class="card-header">
+            <div class="card-title">14-Day Recovery Log</div>
+            <span class="pill mono">${recDesc.length} days</span>
           </div>
-        </div>
-
-        <!-- Shoes -->
-        <div class="card">
-          <div class="card-header"><div class="card-title">Shoe Rotation</div></div>
-          ${shoeTotals.length ? shoeTotals.map((s) => {
-            const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
-            return `
-              <div class="shoe-row">
-                <div class="shoe-top">
-                  <span>${esc(s.name)}</span>
-                  <span class="mono" style="color:var(--muted)">${s.totalKm} / ${s.maxKm} km</span>
-                </div>
-                <div class="progress-track" style="margin:0;height:7px">
-                  <div class="progress-fill" style="width:${pct}%;background:${pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
-                </div>
+          ${recDesc.length ? recDesc.map((d) => `
+            <div class="plan-day" style="padding:9px 0;align-items:center">
+              <div class="mono" style="font-size:12px;font-weight:700;min-width:84px">${esc(d.date)}</div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;font-size:12px" class="mono">
+                <span title="Sleep">💤 ${fmtSleep(d.sleep_min)}</span>
+                <span title="Resting HR">❤️ ${d.rhr ? `${d.rhr}` : '—'}</span>
+                <span title="HRV">⚡ ${d.hrv ? `${d.hrv}ms` : '—'}</span>
+                <span title="Steps" style="color:var(--muted)">👟 ${d.steps != null ? Number(d.steps).toLocaleString() : '—'}</span>
               </div>
-            `;
-          }).join('') : '<div class="empty">No shoes added yet.</div>'}
+            </div>
+          `).join('') : '<div class="empty">No recovery data synced yet.</div>'}
         </div>
       `;
     }
@@ -1934,7 +2014,7 @@
       state.planViewPhase = phase;
       expandedWeek = getCurrentWeekIndex(phase);
       saveState(false);
-      renderPlan();
+      renderSchedule();
     }
 
     function setActivePhase(phase) {
@@ -1953,7 +2033,7 @@
 
     function toggleWeek(wi) {
       expandedWeek = expandedWeek === wi ? -1 : wi;
-      renderPlan();
+      renderSchedule();
     }
 
     function toggleDayStatus(date, status) {
@@ -1997,7 +2077,7 @@
       if (shoeId) state.runShoes[runId] = shoeId;
       else delete state.runShoes[runId];
       saveState(true);
-      renderStats();
+      renderOverview();
       toast('Shoe updated');
     }
 
