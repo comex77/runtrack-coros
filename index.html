@@ -598,6 +598,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      height: 100vh;
+      height: 100dvh;
       background: rgba(2, 6, 23, 0.56);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -605,7 +607,8 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 80;
-      padding: 12px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overscroll-behavior: contain;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -620,19 +623,45 @@
     .modal-sheet {
       width: 100%;
       max-width: 530px;
-      max-height: 86vh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overscroll-behavior: contain;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 24px;
-      padding: 20px;
       box-shadow: var(--shadow-lg);
       transform: translateY(26px) scale(0.98);
       transition: transform 0.28s var(--ease-out);
     }
     .modal-backdrop.open .modal-sheet {
       transform: translateY(0) scale(1);
+    }
+    .modal-head {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      font-size: 17px;
+      touch-action: manipulation;
+    }
+    .modal-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 18px 20px;
     }
 
     .split-row {
@@ -2198,70 +2227,74 @@
       const assignedShoe = state.runShoes[r.id] || '';
 
       $('#run-modal-body').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">
-          <div>
-            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <div class="modal-head">
+          <div style="min-width:0">
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
               <span class="pill accent">${esc(r.source || 'COROS')}</span>
               ${isBaselineRun(r) ? '<span class="pill baseline">Baseline (Pre-2027)</span>' : ''}
             </div>
-            <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${esc(r.name)}</h2>
-            <div style="font-size:13px;color:var(--muted)" class="mono">${esc(r.date)}</div>
+            <h2 style="font-size:19px;font-weight:800;letter-spacing:-0.02em;line-height:1.2">${esc(r.name)}</h2>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">${esc(r.date)}</div>
           </div>
-          <button class="btn icon" onclick="closeRunModal()" aria-label="Close">✕</button>
+          <button type="button" class="btn icon modal-close" onclick="closeRunModal()" aria-label="Close">✕</button>
         </div>
 
-        <div class="hero-metrics" style="grid-template-columns:repeat(4,1fr)">
-          <div><div class="metric-label">Dist</div><div class="metric-val mono">${Number(r.distance_km).toFixed(2)}</div></div>
-          <div><div class="metric-label">Pace</div><div class="metric-val mono">${fmtPace(r.pace_sec)}</div></div>
-          <div><div class="metric-label">Time</div><div class="metric-val mono">${fmtTime(r.duration_s)}</div></div>
-          <div><div class="metric-label">Avg HR</div><div class="metric-val mono">${r.avg_hr || '—'}</div></div>
-        </div>
+        <div class="modal-scroll">
+          <div class="hero-metrics" style="grid-template-columns:repeat(4,1fr)">
+            <div><div class="metric-label">Dist</div><div class="metric-val mono">${Number(r.distance_km).toFixed(2)}</div></div>
+            <div><div class="metric-label">Pace</div><div class="metric-val mono">${fmtPace(r.pace_sec)}</div></div>
+            <div><div class="metric-label">Time</div><div class="metric-val mono">${fmtTime(r.duration_s)}</div></div>
+            <div><div class="metric-label">Avg HR</div><div class="metric-val mono">${r.avg_hr || '—'}</div></div>
+          </div>
 
-        ${(r.splits || []).length ? `
-          <div style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:8px">Kilometer Splits</div>
-            ${r.splits.map((sp) => {
-              const span = Math.max(20, slowestPace - fastestPace);
-              const pct = Math.max(24, Math.min(100, Math.round(100 - ((sp.pace_sec - fastestPace) / span) * 60)));
-              return `
-                <div class="split-row">
-                  <span class="mono" style="color:var(--muted)">${sp.km}k</span>
-                  <div class="split-bar-wrap"><div class="split-bar" style="width:${pct}%"></div></div>
-                  <span class="mono" style="text-align:right;font-weight:600">${fmtPace(sp.pace_sec)}</span>
-                  <span class="mono" style="text-align:right;color:var(--muted)">${sp.avg_hr || '—'}</span>
+          ${(r.splits || []).length ? `
+            <div style="margin-bottom:16px">
+              <div class="card-title" style="margin-bottom:8px">Kilometer Splits</div>
+              ${r.splits.map((sp) => {
+                const span = Math.max(20, slowestPace - fastestPace);
+                const pct = Math.max(24, Math.min(100, Math.round(100 - ((sp.pace_sec - fastestPace) / span) * 60)));
+                return `
+                  <div class="split-row">
+                    <span class="mono" style="color:var(--muted)">${sp.km}k</span>
+                    <div class="split-bar-wrap"><div class="split-bar" style="width:${pct}%"></div></div>
+                    <span class="mono" style="text-align:right;font-weight:600">${fmtPace(sp.pace_sec)}</span>
+                    <span class="mono" style="text-align:right;color:var(--muted)">${sp.avg_hr || '—'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${(r.hr_zones || []).length ? `
+            <div style="margin-bottom:16px">
+              <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
+              ${r.hr_zones.map((z) => `
+                <div class="zone-row">
+                  <span class="mono" style="color:var(--muted)">Z${z.zone}</span>
+                  <div class="split-bar-wrap"><div class="split-bar" style="width:${Math.max(2, z.pct)}%;background:${['#94a3b8','#10b981','#0ea5e9','#f59e0b','#f43f5e'][z.zone - 1]}"></div></div>
+                  <span class="mono" style="text-align:right">${z.pct}%</span>
                 </div>
-              `;
-            }).join('')}
-          </div>
-        ` : ''}
+              `).join('')}
+            </div>
+          ` : ''}
 
-        ${(r.hr_zones || []).length ? `
-          <div style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
-            ${r.hr_zones.map((z) => `
-              <div class="zone-row">
-                <span class="mono" style="color:var(--muted)">Z${z.zone}</span>
-                <div class="split-bar-wrap"><div class="split-bar" style="width:${Math.max(2, z.pct)}%;background:${['#94a3b8','#10b981','#0ea5e9','#f59e0b','#f43f5e'][z.zone - 1]}"></div></div>
-                <span class="mono" style="text-align:right">${z.pct}%</span>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
-
-        ${canEdit() ? `
-          <div class="field">
-            <label for="m-shoe">Shoe</label>
-            <select id="m-shoe" onchange="saveRunShoe('${esc(r.id)}', this.value)">
-              <option value="">None</option>
-              ${(state.shoes || []).filter((s) => !s.retired || assignedShoe === s.id).map((s) => `<option value="${esc(s.id)}" ${assignedShoe === s.id ? 'selected' : ''}>${esc(s.name)}${s.retired ? ' (Retired)' : ''}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field">
-            <label for="m-note">Notes</label>
-            <textarea id="m-note" rows="2" placeholder="How did it feel?" onblur="saveRunNote('${esc(r.id)}', this.value)">${esc(note)}</textarea>
-          </div>
-        ` : note ? `<div style="font-size:13px;color:var(--text-2);background:var(--surface-2);padding:12px;border-radius:12px">${esc(note)}</div>` : ''}
+          ${canEdit() ? `
+            <div class="field">
+              <label for="m-shoe">Shoe</label>
+              <select id="m-shoe" onchange="saveRunShoe('${esc(r.id)}', this.value)">
+                <option value="">None</option>
+                ${(state.shoes || []).filter((s) => !s.retired || assignedShoe === s.id).map((s) => `<option value="${esc(s.id)}" ${assignedShoe === s.id ? 'selected' : ''}>${esc(s.name)}${s.retired ? ' (Retired)' : ''}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="m-note">Notes</label>
+              <textarea id="m-note" rows="2" placeholder="How did it feel?" onblur="saveRunNote('${esc(r.id)}', this.value)">${esc(note)}</textarea>
+            </div>
+          ` : note ? `<div style="font-size:13px;color:var(--text-2);background:var(--surface-2);padding:12px;border-radius:12px">${esc(note)}</div>` : ''}
+        </div>
       `;
+      const scrollEl = $('#run-modal-body').querySelector('.modal-scroll');
+      if (scrollEl) scrollEl.scrollTop = 0;
       $('#run-modal').classList.add('open');
       document.body.classList.add('modal-open');
     }
