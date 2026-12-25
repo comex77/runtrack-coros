@@ -1263,6 +1263,7 @@
     let overviewDayIdx = null;
     let shoesExpanded = false;
     let showAllRecentRuns = false;
+    let speedworkExpanded = false;
 
     function loadState() {
       try {
@@ -1509,18 +1510,10 @@
       const recentRuns = runs.slice(0, showAllRecentRuns ? 10 : 4);
       const baseStats = getBaselineStats();
 
-      // Race time predictor (Riegel formula)
-      const pbs = appData.ytd?.pbs || {};
-      const baseEffort = pbs.fastest_5k
-        ? { dist: 5, time: pbs.fastest_5k.est_time_s }
-        : pbs.fastest_10k
-          ? { dist: 10, time: pbs.fastest_10k.est_time_s }
-          : null;
-      const pred10k = baseEffort ? Math.round(baseEffort.time * Math.pow(10 / baseEffort.dist, 1.06)) : null;
-      const predHm = baseEffort ? Math.round(baseEffort.time * Math.pow(21.0975 / baseEffort.dist, 1.06)) : null;
-
-      // Shoe mileage totals
-      const shoeTotals = (state.shoes || []).map((s) => {
+      // Active shoe mileage totals (hide retired shoes)
+      const activeShoes = (state.shoes || []).filter((s) => !s.retired);
+      const retiredCount = (state.shoes || []).length - activeShoes.length;
+      const shoeTotals = activeShoes.map((s) => {
         const tagged = runs
           .filter((r) => state.runShoes[r.id] === s.id)
           .reduce((sum, r) => sum + Number(r.distance_km || 0), 0);
@@ -1734,46 +1727,17 @@
           ` : ''}
         </div>
 
-        <!-- Race Predictor & Best Efforts (Compact) -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Race Predictor</div>
-            <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
-          </div>
-          <div class="pred-grid">
-            <div class="pred-box">
-              <div class="metric-label">Projected 10K</div>
-              <div class="pred-time mono">${pred10k ? fmtTime(pred10k) : '—'}</div>
-              <div style="font-size:11px;color:${pred10k && pred10k <= 2700 ? 'var(--ok)' : 'var(--muted)'}">
-                ${pred10k ? (pred10k <= 2700 ? 'On pace for Sub 45!' : `${fmtTime(pred10k - 2700)} to Sub 45`) : 'Sync 5K+ run'}
-              </div>
-            </div>
-            <div class="pred-box">
-              <div class="metric-label">Projected HM</div>
-              <div class="pred-time mono">${predHm ? fmtTime(predHm) : '—'}</div>
-              <div style="font-size:11px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
-                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync 5K+ run'}
-              </div>
-            </div>
-          </div>
-          <div class="pb-strip mono">
-            <div><span>1K</span><strong>${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</strong></div>
-            <div><span>5K</span><strong>${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</strong></div>
-            <div><span>10K</span><strong>${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</strong></div>
-          </div>
-        </div>
-
         <!-- Shoe Rotation (Collapsible) -->
         <div class="week-card ${shoesExpanded ? 'open' : ''}">
           <button class="week-head" onclick="toggleShoes()">
             <div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 <span style="font-weight:800;font-size:14px">Shoe Rotation</span>
-                <span class="pill mono">${shoeTotals.length} pairs</span>
+                <span class="pill mono">${shoeTotals.length} active</span>
                 ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
-                ${totalShoeKm.toLocaleString()} km total · Tap to ${shoesExpanded ? 'hide' : 'view all'}
+                ${totalShoeKm.toLocaleString()} km${retiredCount ? ` · ${retiredCount} retired` : ''} · Tap to ${shoesExpanded ? 'hide' : 'view'}
               </div>
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
@@ -1859,35 +1823,42 @@
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header" style="margin-bottom:10px">
+        <div class="week-card ${speedworkExpanded ? 'open' : ''}">
+          <button class="week-head" onclick="toggleSpeedwork()">
             <div>
-              <div class="card-title">Speedwork · Every Tue & Thu</div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px">Alternating 5 days (odd wks) / 6 days (even wks), Mon–Sat. Sunday is always rest.</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-weight:800;font-size:14px">Speedwork · Tue & Thu</span>
+                <span class="pill interval">${plan.shortName}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">
+                5d/6d alternating, Mon–Sat (Sun rest) · Tap to ${speedworkExpanded ? 'hide' : 'view all weeks'}
+              </div>
             </div>
-            <span class="pill interval">${plan.shortName}</span>
-          </div>
-          <div>
-            ${plan.schedule.map((w, wi) => {
-              const tue = getDayInfo(viewPhase, wi, 1, runMap);
-              const thu = getDayInfo(viewPhase, wi, 3, runMap);
-              const daysCount = w.days.filter((d) => d.km > 0).length;
-              return `
-                <div class="plan-day" style="padding:8px 0">
-                  <div class="plan-day-left">
-                    <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
-                    <div>
-                      <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
-                      <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
+            <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          ${speedworkExpanded ? `
+            <div class="week-body">
+              ${plan.schedule.map((w, wi) => {
+                const tue = getDayInfo(viewPhase, wi, 1, runMap);
+                const thu = getDayInfo(viewPhase, wi, 3, runMap);
+                const daysCount = w.days.filter((d) => d.km > 0).length;
+                return `
+                  <div class="plan-day" style="padding:8px 0">
+                    <div class="plan-day-left">
+                      <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
+                      <div>
+                        <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
+                        <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
+                      </div>
+                    </div>
+                    <div class="plan-day-right">
+                      ${tue.done && thu.done ? '<span class="pill ok">✓</span>' : ''}
                     </div>
                   </div>
-                  <div class="plan-day-right">
-                    ${tue.done && thu.done ? '<span class="pill ok">✓</span>' : ''}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
         </div>
 
         ${viewPhase === '10k' ? `
@@ -2004,15 +1975,13 @@
     }
 
     function renderRecovery() {
-      const recDesc = (appData.recovery || []).slice(0, 14);
-      const recAsc = recDesc.slice().reverse();
-      const latest = recDesc[0] || {};
+      const last7 = (appData.recovery || []).slice(0, 7);
+      const latest = last7[0] || {};
 
       const avg = (arr) => {
         const clean = arr.filter((v) => v != null && Number.isFinite(v));
         return clean.length ? Math.round(clean.reduce((s, v) => s + v, 0) / clean.length) : null;
       };
-      const last7 = recDesc.slice(0, 7);
       const avgRhr7 = avg(last7.map((d) => d.rhr));
       const avgHrv7 = avg(last7.map((d) => d.hrv));
       const avgSleep7 = avg(last7.map((d) => d.sleep_min));
@@ -2034,23 +2003,6 @@
         readyTone = 'ok';
         readyNote = `HRV (${latest.hrv} ms) is on or above 7-day baseline (${avgHrv7} ms). Great day for quality work.`;
       }
-
-      const makeSpark = (vals, color) => {
-        const clean = vals.filter((v) => v != null);
-        if (clean.length < 2) return '<div class="empty">Not enough data yet</div>';
-        const min = Math.min(...clean) - 2;
-        const max = Math.max(...clean) + 2;
-        const w = 320, h = 100, pad = 10;
-        const pts = vals.map((v, i) => {
-          if (v == null) return null;
-          const x = pad + (i / Math.max(1, vals.length - 1)) * (w - pad * 2);
-          const y = h - pad - ((v - min) / Math.max(1, max - min)) * (h - pad * 2);
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
-        }).filter(Boolean).join(' ');
-        return `<svg viewBox="0 0 ${w} ${h}" class="spark-chart" preserveAspectRatio="none">
-          <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-        </svg>`;
-      };
 
       $('#recovery-content').innerHTML = `
         <!-- Readiness Summary -->
@@ -2087,31 +2039,13 @@
           </div>
         </div>
 
-        <!-- 14-Day Sparklines -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">14-Day Resting HR</div>
-              <span class="pill mono">${avgRhr7 ? `7d ${avgRhr7} bpm` : '—'}</span>
-            </div>
-            ${makeSpark(recAsc.map((d) => d.rhr), '#f43f5e')}
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">14-Day HRV</div>
-              <span class="pill mono">${avgHrv7 ? `7d ${avgHrv7} ms` : '—'}</span>
-            </div>
-            ${makeSpark(recAsc.map((d) => d.hrv), '#10b981')}
-          </div>
-        </div>
-
-        <!-- 14-Day Recovery Log -->
+        <!-- 7-Day Recovery Log -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">14-Day Recovery Log</div>
-            <span class="pill mono">${recDesc.length} days</span>
+            <div class="card-title">Last 7 Days</div>
+            <span class="pill mono">${last7.length} days</span>
           </div>
-          ${recDesc.length ? recDesc.map((d) => `
+          ${last7.length ? last7.map((d) => `
             <div class="plan-day" style="padding:9px 0;align-items:center">
               <div class="mono" style="font-size:12px;font-weight:700;min-width:84px">${esc(d.date)}</div>
               <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;font-size:12px" class="mono">
@@ -2180,14 +2114,25 @@
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">Shoe Rotation</div></div>
+          <div class="card-header">
+            <div class="card-title">Shoe Rotation</div>
+            <span class="pill mono">${(state.shoes || []).filter((s) => !s.retired).length} active</span>
+          </div>
           ${(state.shoes || []).map((s, i) => `
-            <div class="switch-row" style="border-bottom:1px solid var(--border)">
+            <div class="switch-row" style="border-bottom:1px solid var(--border);${s.retired ? 'opacity:.58' : ''}">
               <div>
-                <div style="font-weight:700;font-size:14px">${esc(s.name)}</div>
+                <div style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span>${esc(s.name)}</span>
+                  ${s.retired ? '<span class="pill">Retired</span>' : ''}
+                </div>
                 <div style="font-size:12px;color:var(--muted)" class="mono">Base ${s.baseKm} km · Max ${s.maxKm} km</div>
               </div>
-              ${editable ? `<button class="btn ghost sm" onclick="removeShoe(${i})">Remove</button>` : ''}
+              ${editable ? `
+                <div style="display:flex;gap:6px;flex-shrink:0">
+                  <button class="btn ghost sm" onclick="toggleShoeRetired(${i})">${s.retired ? 'Restore' : 'Retire'}</button>
+                  <button class="btn ghost sm" onclick="removeShoe(${i})">Remove</button>
+                </div>
+              ` : ''}
             </div>
           `).join('')}
           ${editable ? `
@@ -2267,7 +2212,7 @@
             <label for="m-shoe">Shoe</label>
             <select id="m-shoe" onchange="saveRunShoe('${esc(r.id)}', this.value)">
               <option value="">None</option>
-              ${(state.shoes || []).map((s) => `<option value="${esc(s.id)}" ${assignedShoe === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+              ${(state.shoes || []).filter((s) => !s.retired || assignedShoe === s.id).map((s) => `<option value="${esc(s.id)}" ${assignedShoe === s.id ? 'selected' : ''}>${esc(s.name)}${s.retired ? ' (Retired)' : ''}</option>`).join('')}
             </select>
           </div>
           <div class="field">
@@ -2321,6 +2266,11 @@
 
     function toggleWeek(wi) {
       expandedWeek = expandedWeek === wi ? -1 : wi;
+      renderSchedule();
+    }
+
+    function toggleSpeedwork() {
+      speedworkExpanded = !speedworkExpanded;
       renderSchedule();
     }
 
@@ -2396,6 +2346,15 @@
       saveState(true);
       render();
       toast('Shoe added');
+    }
+
+    function toggleShoeRetired(idx) {
+      const s = state.shoes[idx];
+      if (!s) return;
+      s.retired = !s.retired;
+      saveState(true);
+      render();
+      toast(s.retired ? `${s.name} retired` : `${s.name} restored`);
     }
 
     function removeShoe(idx) {
