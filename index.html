@@ -350,10 +350,32 @@
       border: 1px solid transparent;
     }
     .day-chip.today { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+    .day-chip.selected { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
     .day-chip.done { background: var(--ok-soft); color: var(--ok); }
     .day-chip.skipped { opacity: 0.45; text-decoration: line-through; }
+    .day-chip { cursor: pointer; font-family: inherit; transition: border-color 0.14s ease, transform 0.1s ease; }
+    .day-chip:active { transform: scale(0.96); }
     .day-chip .d-km { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
     .day-chip.done .d-km { color: var(--ok); }
+    .next-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+      flex-wrap: wrap;
+    }
+    .day-preview {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
 
     /* Recovery tiles */
     .rec-tile {
@@ -1354,6 +1376,15 @@
 
       const todayDayIdx = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7);
       const todayInfo = getDayInfo(phaseId, wkIdx, todayDayIdx, runMap);
+      const todayRuns = runMap.get(today) || [];
+      const loggedTodayKm = todayRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
+      const todayLabel = `${DAY_LABELS[todayDayIdx]} · ${today}`;
+
+      // Tomorrow's menu (or first scheduled session if pre-start)
+      const tomorrowIso = addDaysIso(today, 1);
+      const nextWkIdx = todayDayIdx === 6 ? Math.min(plan.weeks - 1, wkIdx + 1) : wkIdx;
+      const nextDayIdx = (todayDayIdx + 1) % 7;
+      const tomorrowInfo = getDayInfo(phaseId, nextWkIdx, nextDayIdx, runMap);
 
       // Week totals
       const weekDays = weekObj.days.map((_, idx) => getDayInfo(phaseId, wkIdx, idx, runMap));
@@ -1400,6 +1431,29 @@
       const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
       const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
       const showCountdownBanner = phaseId === '10k' && daysUntilStart > 0;
+      const isPreStartToday = showCountdownBanner;
+
+      // Active menu for Today's Menu card
+      const menuTitle = isPreStartToday ? 'Baseline Easy Run (Optional)' : todayInfo.planDay.title;
+      const menuNote = isPreStartToday
+        ? `Pre-plan baseline week (${daysUntilStart} day${daysUntilStart === 1 ? '' : 's'} until 1 Jan 2027). Keep legs loose with an easy Zone 2 run or rest.`
+        : todayInfo.planDay.note;
+      const menuDist = isPreStartToday ? 'Easy / Optional' : (todayInfo.planDay.km > 0 ? `${todayInfo.planDay.km} km` : 'Rest');
+      const menuPace = isPreStartToday ? '5:50–6:10' : todayInfo.planDay.pace;
+      const menuBadge = isPreStartToday
+        ? '<span class="pill baseline">Baseline</span>'
+        : todayInfo.done
+          ? '<span class="pill ok">✓ Completed</span>'
+          : todayInfo.skipped
+            ? '<span class="pill warn">Skipped</span>'
+            : typeBadge(todayInfo.planDay.type);
+
+      const firstPlanRun = weekDays.find((d) => !d.preStart && d.planDay.km > 0) || weekDays[5];
+      const nextStripHtml = isPreStartToday
+        ? `<div class="next-strip"><span><strong>First Scheduled Run (${firstPlanRun.date}):</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
+        : `<div class="next-strip"><span><strong>Tomorrow (${DAY_LABELS[nextDayIdx]}):</strong> ${esc(tomorrowInfo.planDay.title)}</span><span class="mono">${tomorrowInfo.planDay.km > 0 ? `${tomorrowInfo.planDay.km} km · ${esc(tomorrowInfo.planDay.pace)}` : 'Rest Day'}</span></div>`;
+
+      const selectedDay = overviewDayIdx != null && weekDays[overviewDayIdx] ? weekDays[overviewDayIdx] : null;
 
       $('#overview-content').innerHTML = `
         ${showCountdownBanner ? `
@@ -1421,33 +1475,33 @@
           </div>
         ` : ''}
 
-        <!-- Today's Workout Hero -->
+        <!-- Today's Menu -->
         <div class="hero-card">
           <div class="hero-top">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <span class="pill accent">${plan.badge} · ${plan.shortName}</span>
-              <span class="pill">Week ${weekObj.week} of ${plan.weeks} · ${weekObj.focus}</span>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+              <span class="pill accent">Today's Menu · ${todayLabel}</span>
+              <span class="pill">W${weekObj.week}/${plan.weeks} · ${plan.shortName}</span>
             </div>
-            ${todayInfo.done ? '<span class="pill ok">✓ Completed</span>' : todayInfo.skipped ? '<span class="pill warn">Skipped</span>' : typeBadge(todayInfo.planDay.type)}
+            ${menuBadge}
           </div>
-          <div class="hero-title">${esc(todayInfo.planDay.title)}</div>
-          <p class="hero-desc">${esc(todayInfo.planDay.note)}</p>
+          <div class="hero-title">${esc(menuTitle)}</div>
+          <p class="hero-desc">${esc(menuNote)}</p>
           <div class="hero-metrics">
             <div>
               <div class="metric-label">Distance</div>
-              <div class="metric-val mono">${todayInfo.planDay.km > 0 ? `${todayInfo.planDay.km} km` : 'Rest'}</div>
+              <div class="metric-val mono">${menuDist}</div>
             </div>
             <div>
               <div class="metric-label">Target Pace</div>
-              <div class="metric-val mono">${esc(todayInfo.planDay.pace)}</div>
+              <div class="metric-val mono">${esc(menuPace)}</div>
             </div>
             <div>
               <div class="metric-label">Logged Today</div>
-              <div class="metric-val mono">${todayInfo.totalKm > 0 ? `${todayInfo.totalKm.toFixed(1)} km` : '—'}</div>
+              <div class="metric-val mono">${loggedTodayKm > 0 ? `${loggedTodayKm.toFixed(1)} km` : '—'}</div>
             </div>
           </div>
           <div class="hero-actions">
-            ${canEdit() && todayInfo.planDay.km > 0 ? `
+            ${!isPreStartToday && canEdit() && todayInfo.planDay.km > 0 ? `
               <button class="btn ${todayInfo.done ? '' : 'primary'}" onclick="toggleDayStatus('${today}', '${todayInfo.done ? '' : 'done'}')">
                 ${todayInfo.done ? 'Undo Done' : 'Mark Done'}
               </button>
@@ -1457,13 +1511,14 @@
             ` : ''}
             <button class="btn ghost" style="margin-left:auto" onclick="switchTab('schedule')">Full Schedule →</button>
           </div>
+          ${nextStripHtml}
         </div>
 
-        <!-- Weekly Progress -->
+        <!-- Weekly Progress + Tap Any Day for Menu -->
         <div class="card">
           <div class="week-row">
             <div>
-              <div class="card-title" style="margin-bottom:4px">This Week</div>
+              <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} Menu · Tap a day to preview</div>
               <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
             </div>
             <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
@@ -1471,12 +1526,23 @@
           <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
           <div class="week-days">
             ${weekDays.map((d, i) => `
-              <div class="day-chip ${d.date === today ? 'today' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}">
+              <button type="button" class="day-chip ${d.date === today ? 'today' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
                 <span>${DAY_LABELS[i]}</span>
                 <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
-              </div>
+              </button>
             `).join('')}
           </div>
+          ${selectedDay ? `
+            <div class="day-preview">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
+                ${selectedDay.preStart ? '<span class="pill baseline">Pre-start</span>' : typeBadge(selectedDay.planDay.type)}
+              </div>
+              <div style="font-size:12px;color:var(--text-2)">
+                ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <!-- Recovery Glance -->
@@ -2034,6 +2100,11 @@
     function toggleWeek(wi) {
       expandedWeek = expandedWeek === wi ? -1 : wi;
       renderSchedule();
+    }
+
+    function selectOverviewDay(idx) {
+      overviewDayIdx = overviewDayIdx === idx ? null : idx;
+      renderOverview();
     }
 
     function toggleDayStatus(date, status) {
