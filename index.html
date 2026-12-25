@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="A simple, clean COROS running tracker with an 8-week Sub 40 10K plan that transitions automatically into a 10-week Sub 1:40 Half Marathon plan." />
+  <meta name="theme-color" content="#f7f8fa" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RunTrack" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>RunTrack COROS — Sub 40 10K → Sub 1:40 HM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px -20px rgba(15, 23, 42, 0.22);
+
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --accent-ink: #0369a1;
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --interval: #f43f5e;
+      --interval-soft: rgba(244, 63, 94, 0.11);
+      --tempo: #f59e0b;
+      --tempo-soft: rgba(245, 158, 11, 0.12);
+      --long: #6366f1;
+      --long-soft: rgba(99, 102, 241, 0.12);
+
+      --radius: 20px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --nav-h: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0d11;
+      --surface: #13161d;
+      --surface-2: #1a1f29;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 28px -14px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.72);
+      --accent-ink: #7dd3fc;
+    }
+
+    [data-accent="emerald"] { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.14); --accent-ink: #047857; }
+    [data-accent="coral"]   { --accent: #f43f5e; --accent-soft: rgba(244, 63, 94, 0.13);  --accent-ink: #be123c; }
+    [data-accent="indigo"]  { --accent: #6366f1; --accent-soft: rgba(99, 102, 241, 0.13); --accent-ink: #4338ca; }
+    [data-theme="dark"][data-accent="emerald"] { --accent-ink: #6ee7b7; }
+    [data-theme="dark"][data-accent="coral"]   { --accent-ink: #fda4af; }
+    [data-theme="dark"][data-accent="indigo"]  { --accent-ink: #a5b4fc; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--nav-h) + 32px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 720px) {
+      .app-shell {
+        padding: 24px 24px 64px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg { width: 22px; height: 22px; }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text .sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 720px) {
+      .desktop-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .bottom-nav { display: none !important; }
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); background: var(--surface-2); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    /* Mobile Bottom Tabs */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .bottom-nav .nav-btn {
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 4px;
+      font-size: 11px;
+      border-radius: 12px;
+    }
+
+    .bottom-nav svg, .desktop-nav svg { width: 18px; height: 18px; }
+
+    /* Pills & Buttons */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .pill.accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .pill.interval { background: var(--interval-soft); color: var(--interval); border-color: transparent; }
+    .pill.tempo { background: var(--tempo-soft); color: var(--tempo); border-color: transparent; }
+    .pill.long { background: var(--long-soft); color: var(--long); border-color: transparent; }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn.primary:hover { filter: brightness(0.95); }
+    .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn.icon { padding: 8px; border-radius: 10px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Cards & Grids */
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    /* Hero Workout Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .hero-desc {
+      color: var(--text-2);
+      font-size: 14px;
+      margin-bottom: 18px;
+      max-width: 58ch;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .metric-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Transition Banner */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .banner strong { display: block; font-size: 14px; color: var(--accent-ink); }
+    .banner span { font-size: 13px; color: var(--text-2); }
+
+    /* Weekly Progress */
+    .week-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .week-big { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+    .week-big span { font-size: 15px; font-weight: 500; color: var(--muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin: 12px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .week-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .day-chip.today { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+    .day-chip.done { background: var(--ok-soft); color: var(--ok); }
+    .day-chip.skipped { opacity: 0.55; text-decoration: line-through; }
+    .day-chip .d-km { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+    .day-chip.done .d-km { color: var(--ok); }
+
+    /* Recovery tiles */
+    .rec-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .rec-tile .val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+    .rec-tile .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Run List */
+    .run-list { display: flex; flex-direction: column; }
+    .run-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .run-row:last-child { border-bottom: none; }
+    .run-row:hover { opacity: 0.78; }
+    .run-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .run-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .run-stat { text-align: right; }
+    .run-dist { font-size: 16px; font-weight: 700; }
+    .run-pace { font-size: 12px; color: var(--muted); }
+
+    /* Phase Switcher */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .seg button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Week Accordion */
+    .week-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .week-head {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .week-head:hover { background: var(--surface-2); }
+    .week-body { border-top: 1px solid var(--border); padding: 8px 18px 14px; }
+    .plan-day {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-day:last-child { border-bottom: none; }
+    .plan-day-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .plan-day-label {
+      width: 34px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+    .plan-day-title { font-weight: 700; font-size: 14px; }
+    .plan-day-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .plan-day-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Charts */
+    .bar-chart { width: 100%; height: 180px; display: block; }
+    .spark-chart { width: 100%; height: 120px; display: block; }
+
+    /* Predictor & PBs */
+    .pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pred-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .pred-time { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0; }
+
+    /* Shoes */
+    .shoe-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .shoe-row:last-child { border-bottom: none; }
+    .shoe-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+    /* Forms / Settings */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--text-2); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .field-hint { font-size: 12px; color: var(--muted); }
+
+    .swatch-row { display: flex; gap: 10px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--text); transform: scale(1.08); }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    /* Modal / Run Detail Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 80;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .split-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 64px 56px;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+    .split-bar-wrap { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .split-bar { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .zone-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      padding: 4px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 18px);
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 720px) { .toast { bottom: 24px; } }
+
+    .tab-pane { display: none; animation: fadeIn 0.18s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+    .spin { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 128 128" fill="none">
+            <path d="M24 86c15 0 21-28 36-28s19 28 44 28" stroke="#0ea5e9" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="98" cy="40" r="10" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="app-title">RunTrack COROS</h1>
+          <div class="sub" id="app-subtitle">Sub 40 10K → Sub 1:40 HM</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="sync-badge"><span class="dot"></span>Demo Data</span>
+        <button class="btn icon" id="theme-toggle-btn" title="Toggle Light/Dark" aria-label="Toggle theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn icon" id="sync-btn" title="Sync COROS data" aria-label="Sync now">
+          <svg id="sync-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        Today
+      </button>
+      <button class="nav-btn" data-tab="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Plan
+      </button>
+      <button class="nav-btn" data-tab="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+        Stats
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <!-- TAB: TODAY -->
+    <main>
+      <section class="tab-pane active" id="pane-today">
+        <div class="stack" id="today-content"></div>
+      </section>
+
+      <!-- TAB: PLAN -->
+      <section class="tab-pane" id="pane-plan">
+        <div class="stack" id="plan-content"></div>
+      </section>
+
+      <!-- TAB: STATS -->
+      <section class="tab-pane" id="pane-stats">
+        <div class="stack" id="stats-content"></div>
+      </section>
+
+      <!-- TAB: SETTINGS -->
+      <section class="tab-pane" id="pane-settings">
+        <div class="stack" id="settings-content"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button class="nav-btn active" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+      Today
+    </button>
+    <button class="nav-btn" data-tab="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Plan
+    </button>
+    <button class="nav-btn" data-tab="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+      Stats
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      Settings
+    </button>
+  </nav>
+
+  <!-- Run Detail Modal -->
+  <div class="modal-backdrop" id="run-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="run-modal-body"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & TRAINING PLANS
+    // =========================================================================
+    const DEFAULT_WORKER_URL = ''; // Paste your deployed Cloudflare Worker URL here after deploy
+    const STORAGE_KEY = 'runtrack_coros_state_v1';
+    const DATA_CACHE_KEY = 'runtrack_coros_data_v1';
+    const READONLY_PARAM = new URLSearchParams(location.search).get('view') === '1';
+
+    const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    // Phase 1: 8-Week Sub 40:00 10K Plan (Goal Pace: 3:59/km)
+    // Phase 2: 10-Week Sub 1:40:00 Half Marathon Plan (Goal Pace: 4:44/km)
+    const PLANS = {
+      '10k': {
+        id: '10k',
+        badge: 'Phase 1',
+        name: 'Sub 40 10K',
+        shortName: 'Sub 40 10K',
+        targetTimeSec: 2400,
+        targetPace: '3:59/km',
+        weeks: 8,
+        description: 'Sharpen speed, threshold, and 10K race pace over 8 weeks.',
+        schedule: [
+          {
+            week: 1, focus: 'Speed Intro',
+            days: [
+              { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Light stretching or 20 min easy walk.' },
+              { type: 'interval', title: '6 × 400m Intervals', km: 8, pace: '3:45/km', note: '2k warm-up, 6×400m fast with 90s jog recovery, 2k cool-down.' },
+              { type: 'easy', title: 'Easy Aerobic Run', km: 7, pace: '5:20–5:40', note: 'Conversational effort, keep HR in Zone 2.' },
+              { type: 'tempo', title: 'Threshold Tempo', km: 8, pace: '4:10/km', note: '2k warm-up, 20 min steady @ 4:10/km, cool-down.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Full recovery before weekend volume.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:25/km', note: 'Relaxed easy run, finish with 4×100m smooth strides.' },
+              { type: 'long', title: 'Long Aerobic Run', km: 13, pace: '5:15–5:35', note: 'Steady aerobic endurance, hydrate well.' },
+            ],
+          },
+          {
+            week: 2, focus: 'VO2 Build',
+            days: [
+              { type: 'rest', title: 'Rest / Core', km: 0, pace: '—', note: '15 min core & hip stability.' },
+              { type: 'interval', title: '5 × 1km @ 10K Pace', km: 9, pace: '3:58/km', note: '2k warm-up, 5×1km @ 3:58 with 90s jog recovery, cool-down.' },
+              { type: 'easy', title: 'Easy Run', km: 8, pace: '5:25/km', note: 'Keep cadence light and breathing relaxed.' },
+              { type: 'tempo', title: 'Cruise Intervals', km: 9, pace: '4:05/km', note: '3×10 min @ 4:05/km with 2 min easy jog between.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Sleep priority tonight.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:30/km', note: 'Easy legs, 4 quick strides.' },
+              { type: 'long', title: 'Long Run', km: 14, pace: '5:10–5:30', note: 'Last 2 km gently quicker if feeling fresh.' },
+            ],
+          },
+          {
+            week: 3, focus: 'Threshold Strength',
+            days: [
+              { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Foam roll calves & hamstrings.' },
+              { type: 'interval', title: '6 × 1km Repeats', km: 10, pace: '3:55/km', note: '2k WU, 6×1km @ 3:55/km (90s jog), 2k CD.' },
+              { type: 'easy', title: 'Easy Recovery Run', km: 8, pace: '5:30/km', note: 'Truly easy today after hard Tuesday.' },
+              { type: 'tempo', title: 'Progression Run', km: 10, pace: '5:05 → 4:10', note: 'Start easy, drop 10s/km every 2 km down to 4:10.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Rest and refuel.' },
+              { type: 'easy', title: 'Easy + Strides', km: 7, pace: '5:25/km', note: '6 strides at end.' },
+              { type: 'long', title: 'Long Run', km: 15, pace: '5:10/km', note: 'Steady aerobic focus.' },
+            ],
+          },
+          {
+            week: 4, focus: 'Cutback & 5K Test',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery week starts.' },
+              { type: 'interval', title: '4 × 800m Sharpener', km: 7, pace: '3:50/km', note: 'Stay controlled and snappy, 2 min jog recovery.' },
+              { type: 'easy', title: 'Easy Shakeout', km: 6, pace: '5:30/km', note: 'Very easy.' },
+              { type: 'tempo', title: '5K Time Trial', km: 8, pace: '3:52/km', note: 'Goal: sub 19:20 5K to confirm Sub 40 10K fitness!' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Celebrate the benchmark.' },
+              { type: 'easy', title: 'Easy Recovery', km: 5, pace: '5:35/km', note: 'Shake out the legs.' },
+              { type: 'long', title: 'Moderate Long Run', km: 12, pace: '5:15/km', note: 'Relaxed aerobic finish.' },
+            ],
+          },
+          {
+            week: 5, focus: 'Peak Build 1',
+            days: [
+              { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Light hips & ankle mobility.' },
+              { type: 'interval', title: '5 × 1.2km Intervals', km: 10, pace: '3:56/km', note: '2k WU, 5×1.2km @ 3:56/km (90s jog), 2k CD.' },
+              { type: 'easy', title: 'Easy Run', km: 9, pace: '5:25/km', note: 'Easy aerobic volume.' },
+              { type: 'tempo', title: '6km Continuous Tempo', km: 10, pace: '4:02/km', note: '2k WU, 6k locked at threshold pace, 2k CD.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Hydrate & recover.' },
+              { type: 'easy', title: 'Easy + 6 Strides', km: 7, pace: '5:25/km', note: 'Keep legs bouncy.' },
+              { type: 'long', title: 'Peak Long Run', km: 16, pace: '5:05–5:20', note: 'Strong, relaxed endurance.' },
+            ],
+          },
+          {
+            week: 6, focus: 'Race Specific',
+            days: [
+              { type: 'rest', title: 'Rest / Core', km: 0, pace: '—', note: 'Recovery day.' },
+              { type: 'interval', title: '4 × 2km @ Race Pace', km: 12, pace: '3:58/km', note: '2k WU, 4×2km @ 3:58/km with 2 min jog recovery, 2k CD.' },
+              { type: 'easy', title: 'Easy Recovery Run', km: 9, pace: '5:30/km', note: 'Keep HR low.' },
+              { type: 'tempo', title: '3 × 2km Rhythm', km: 10, pace: '4:00/km', note: 'Lock into even 4:00/km splits, 90s easy jog.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Bank extra sleep.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 7, pace: '5:25/km', note: 'Light effort.' },
+              { type: 'long', title: 'Long Run', km: 16, pace: '5:10/km', note: 'Last 3 km @ 4:40/km.' },
+            ],
+          },
+          {
+            week: 7, focus: 'Sharpening',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Taper begins soon.' },
+              { type: 'interval', title: '6 × 800m Fast', km: 9, pace: '3:52/km', note: 'Crisp, smooth form, 90s jog recovery.' },
+              { type: 'easy', title: 'Easy Run', km: 7, pace: '5:25/km', note: 'Keep effort light.' },
+              { type: 'tempo', title: '4km Race Pace Dress Rehearsal', km: 8, pace: '3:59/km', note: '2k WU, 4k @ exact 3:59/km race feel, 2k CD.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Stretch lightly.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 6, pace: '5:25/km', note: 'Keep legs fresh.' },
+              { type: 'long', title: 'Taper Long Run', km: 13, pace: '5:15/km', note: 'Easy & controlled.' },
+            ],
+          },
+          {
+            week: 8, focus: 'Race Week · Sub 40',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Hydrate & eat normal carbs.' },
+              { type: 'interval', title: '3 × 1km @ Race Pace', km: 7, pace: '3:58/km', note: '2k WU, 3×1km @ 3:58/km (2m jog), 2k CD.' },
+              { type: 'easy', title: 'Easy Run', km: 5, pace: '5:30/km', note: 'Short and smooth.' },
+              { type: 'easy', title: 'Shakeout + 4 Strides', km: 4, pace: '5:25/km', note: 'Feel quick and loose.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Prep race kit & COROS pace screen.' },
+              { type: 'easy', title: 'Pre-Race Shakeout', km: 3, pace: '5:30/km', note: 'Very easy jog + 2 short strides.' },
+              { type: 'race', title: 'RACE DAY: 10KM SUB 40', km: 10, pace: '3:59/km', note: 'Target splits: 20:00 @ 5K → 39:45–39:59 finish! Unlocks Sub 1:40 HM plan.' },
+            ],
+          },
+        ],
+      },
+      'hm': {
+        id: 'hm',
+        badge: 'Phase 2',
+        name: 'Sub 1:40 HM',
+        shortName: 'Sub 1:40 HM',
+        targetTimeSec: 6000,
+        targetPace: '4:44/km',
+        weeks: 10,
+        description: 'Build aerobic volume, half-marathon pace economy, and fueling confidence over 10 weeks.',
+        schedule: [
+          {
+            week: 1, focus: 'Post-10K Transition',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recover well from your 10K block.' },
+              { type: 'easy', title: 'Easy Aerobic Run', km: 7, pace: '5:30/km', note: 'All easy effort.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 8, pace: '5:25/km', note: 'Relaxed aerobic pace.' },
+              { type: 'tempo', title: 'Steady Aerobic Run', km: 8, pace: '4:55/km', note: 'Smooth controlled tempo, comfortably hard.' },
+              { type: 'rest', title: 'Rest / Mobility', km: 0, pace: '—', note: 'Hip & calf mobility.' },
+              { type: 'easy', title: 'Easy Run', km: 5, pace: '5:35/km', note: 'Short shakeout.' },
+              { type: 'long', title: 'Long Run', km: 12, pace: '5:20/km', note: 'Start building HM endurance.' },
+            ],
+          },
+          {
+            week: 2, focus: 'Aerobic Base 1',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'interval', title: 'Fartlek 8 × 2 min', km: 8, pace: '4:20/km', note: '2 min brisk / 2 min easy jog inside an 8k run.' },
+              { type: 'easy', title: 'Easy Run', km: 8, pace: '5:30/km', note: 'Zone 2 effort.' },
+              { type: 'tempo', title: '25 min Tempo', km: 9, pace: '4:35/km', note: 'Comfortably hard steady block.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Stretch & sleep.' },
+              { type: 'easy', title: 'Easy + Strides', km: 6, pace: '5:30/km', note: '4 smooth strides.' },
+              { type: 'long', title: 'Long Run', km: 15, pace: '5:15/km', note: 'Practice drinking every 4 km.' },
+            ],
+          },
+          {
+            week: 3, focus: 'Aerobic Base 2',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'interval', title: '5 × 1.5km Cruise', km: 10, pace: '4:35/km', note: 'Threshold cruise with 90s easy jog.' },
+              { type: 'easy', title: 'Easy Run', km: 8, pace: '5:30/km', note: 'Conversational.' },
+              { type: 'tempo', title: '5km @ HM Pace', km: 10, pace: '4:44/km', note: '2.5k WU, 5k locked @ 4:44/km, 2.5k CD.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Core work optional.' },
+              { type: 'easy', title: 'Easy Run', km: 6, pace: '5:35/km', note: 'Light legs.' },
+              { type: 'long', title: 'Long Run', km: 16, pace: '5:15/km', note: 'Test one energy gel at 45 min.' },
+            ],
+          },
+          {
+            week: 4, focus: 'Cutback Week',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Absorption week.' },
+              { type: 'easy', title: 'Easy + 6 Strides', km: 7, pace: '5:25/km', note: 'Keep turnover sharp.' },
+              { type: 'easy', title: 'Easy Run', km: 7, pace: '5:30/km', note: 'Relaxed.' },
+              { type: 'tempo', title: '20 min Tempo', km: 8, pace: '4:35/km', note: 'Controlled effort.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'easy', title: 'Easy Run', km: 5, pace: '5:35/km', note: 'Easy.' },
+              { type: 'long', title: 'Cutback Long Run', km: 13, pace: '5:20/km', note: 'Finish feeling refreshed.' },
+            ],
+          },
+          {
+            week: 5, focus: 'HM Specific Build 1',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'interval', title: '3 × 3km @ HM Rhythm', km: 12, pace: '4:40/km', note: '90s–2m easy jog recovery. Practice even pacing.' },
+              { type: 'easy', title: 'Easy Run', km: 8, pace: '5:30/km', note: 'Low HR.' },
+              { type: 'tempo', title: 'Steady Endurance', km: 11, pace: '4:55/km', note: 'Strong aerobic groove.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Foam roll quads.' },
+              { type: 'easy', title: 'Easy + Strides', km: 6, pace: '5:30/km', note: 'Light effort.' },
+              { type: 'long', title: 'Long Run', km: 18, pace: '5:10–5:20', note: 'Fuel with gel at km 7 & km 13.' },
+            ],
+          },
+          {
+            week: 6, focus: 'HM Specific Build 2',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'interval', title: '4 × 2.5km @ Threshold', km: 13, pace: '4:38/km', note: '90s easy jog between reps.' },
+              { type: 'easy', title: 'Easy Run', km: 9, pace: '5:30/km', note: 'Relaxed pace.' },
+              { type: 'tempo', title: '8km @ HM Pace', km: 12, pace: '4:44/km', note: '2k WU, 8k exact HM goal pace, 2k CD.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Prioritize sleep.' },
+              { type: 'easy', title: 'Easy Run', km: 6, pace: '5:35/km', note: 'Keep easy.' },
+              { type: 'long', title: 'Long Run', km: 19, pace: '5:10/km', note: 'Last 4 km @ 4:44/km.' },
+            ],
+          },
+          {
+            week: 7, focus: 'Peak Week',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Biggest week of the plan.' },
+              { type: 'interval', title: '2 × 5km @ HM Pace', km: 14, pace: '4:42/km', note: '3 min easy jog recovery. Race-day confidence builder.' },
+              { type: 'easy', title: 'Easy Run', km: 9, pace: '5:30/km', note: 'Easy recovery.' },
+              { type: 'tempo', title: 'Progressive 12k', km: 12, pace: '5:15 → 4:40', note: 'Gradually wind up pace across the final 5 km.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Hydrate well.' },
+              { type: 'easy', title: 'Easy Shakeout', km: 6, pace: '5:35/km', note: 'Save legs for Sunday.' },
+              { type: 'long', title: 'Peak Long Run (21k)', km: 21, pace: '5:10 / 4:44', note: '16k easy + final 5k @ 4:44/km. Practice race breakfast.' },
+            ],
+          },
+          {
+            week: 8, focus: 'Cutback & Speed Touch',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recover from peak week.' },
+              { type: 'interval', title: '5 × 1km Quick', km: 9, pace: '4:25/km', note: 'Remind legs how fast 10K speed feels.' },
+              { type: 'easy', title: 'Easy Run', km: 7, pace: '5:30/km', note: 'Relaxed.' },
+              { type: 'tempo', title: 'Steady 10k', km: 10, pace: '4:50/km', note: 'Smooth rhythm.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Recovery.' },
+              { type: 'easy', title: 'Easy + Strides', km: 5, pace: '5:30/km', note: '4 strides.' },
+              { type: 'long', title: 'Moderate Long Run', km: 14, pace: '5:15/km', note: 'Stay comfortable.' },
+            ],
+          },
+          {
+            week: 9, focus: 'Taper Week',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Taper begins.' },
+              { type: 'interval', title: '3 × 2km @ HM Pace', km: 9, pace: '4:42/km', note: 'Stay smooth, don’t push.' },
+              { type: 'easy', title: 'Easy Run', km: 7, pace: '5:30/km', note: 'Keep easy.' },
+              { type: 'easy', title: 'Easy + 4 Strides', km: 8, pace: '5:25/km', note: 'Keep legs snappy.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Rest well.' },
+              { type: 'easy', title: 'Easy Run', km: 5, pace: '5:30/km', note: 'Short and light.' },
+              { type: 'long', title: 'Taper Long Run', km: 12, pace: '5:15/km', note: 'Easy & confident.' },
+            ],
+          },
+          {
+            week: 10, focus: 'Race Week · Sub 1:40',
+            days: [
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Begin light carb-loading late week.' },
+              { type: 'interval', title: '2 × 2km @ HM Pace', km: 7, pace: '4:44/km', note: 'Lock into race rhythm.' },
+              { type: 'easy', title: 'Easy Run', km: 5, pace: '5:30/km', note: 'Easy shakeout.' },
+              { type: 'easy', title: 'Shakeout + 4 Strides', km: 4, pace: '5:25/km', note: 'Short & quick.' },
+              { type: 'rest', title: 'Rest Day', km: 0, pace: '—', note: 'Prep gels, shoes & COROS pacer.' },
+              { type: 'easy', title: 'Pre-Race Shakeout', km: 3, pace: '5:35/km', note: 'Very easy jog.' },
+              { type: 'race', title: 'RACE DAY: HM SUB 1:40', km: 21.1, pace: '4:44/km', note: 'Target splits: 47:20 @ 10K → 1:39:40–1:39:59 finish!' },
+            ],
+          },
+        ],
+      },
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    const $ = (sel) => document.querySelector(sel);
+    const fmtPace = (sec) => {
+      if (!sec || !Number.isFinite(sec)) return '—';
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    };
+    const fmtTime = (sec) => {
+      if (!sec || !Number.isFinite(sec)) return '—';
+      const s = Math.round(sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+        : `${m}:${String(r).padStart(2, '0')}`;
+    };
+    const fmtSleep = (min) => {
+      if (!min) return '—';
+      return `${Math.floor(min / 60)}h ${Math.round(min % 60)}m`;
+    };
+    const todayIso = () => {
+      const d = new Date(Date.now() + 8 * 60 * 60 * 1000);
+      return d.toISOString().slice(0, 10);
+    };
+    const addDaysIso = (iso, delta) => {
+      const d = new Date(`${iso}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + delta);
+      return d.toISOString().slice(0, 10);
+    };
+    const diffDays = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 86400000);
+    const mondayOfIso = (iso) => {
+      const d = new Date(`${iso}T00:00:00Z`);
+      const day = d.getUTCDay(); // 0=Sun..6=Sat
+      const shift = day === 0 ? -6 : 1 - day;
+      d.setUTCDate(d.getUTCDate() + shift);
+      return d.toISOString().slice(0, 10);
+    };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toast(msg) {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function typeBadge(type) {
+      const map = {
+        interval: { cls: 'interval', label: 'Intervals' },
+        tempo: { cls: 'tempo', label: 'Tempo' },
+        long: { cls: 'long', label: 'Long Run' },
+        race: { cls: 'accent', label: 'Race Day' },
+        easy: { cls: 'ok', label: 'Easy' },
+        rest: { cls: '', label: 'Rest' },
+      };
+      const t = map[type] || map.easy;
+      return `<span class="pill ${t.cls}">${t.label}</span>`;
+    }
+
+    // =========================================================================
+    // DEMO DATA GENERATOR (so app looks awesome before connecting Worker)
+    // =========================================================================
+    function buildDemoData() {
+      const today = todayIso();
+      const thisMon = mondayOfIso(today);
+      const startPhase1 = addDaysIso(thisMon, -28); // Starts 4 weeks ago -> currently Week 5!
+
+      const sampleRuns = [
+        { offset: -1, name: 'Long Aerobic Run · Putrajaya Lake', km: 14.2, pace: 312, hr: 148, cad: 176, elev: 42 },
+        { offset: -3, name: 'Easy Shakeout + Strides', km: 5.8, pace: 332, hr: 138, cad: 172, elev: 18 },
+        { offset: -5, name: '5K Time Trial · Bukit Jalil', km: 8.1, pace: 248, hr: 171, cad: 184, elev: 12 },
+        { offset: -7, name: 'Easy Recovery Run', km: 6.2, pace: 336, hr: 136, cad: 171, elev: 20 },
+        { offset: -8, name: '4 × 800m Sharpener', km: 7.4, pace: 274, hr: 164, cad: 182, elev: 15 },
+        { offset: -10, name: 'Sunday Long Run', km: 15.1, pace: 310, hr: 150, cad: 176, elev: 65 },
+        { offset: -12, name: 'Easy + Strides · KLCC Park', km: 7.0, pace: 326, hr: 141, cad: 174, elev: 24 },
+        { offset: -14, name: 'Progression 10K', km: 10.0, pace: 278, hr: 161, cad: 180, elev: 31 },
+        { offset: -16, name: 'Easy Recovery', km: 8.0, pace: 334, hr: 139, cad: 172, elev: 22 },
+        { offset: -17, name: '6 × 1km Track Repeats', km: 10.2, pace: 266, hr: 168, cad: 185, elev: 6 },
+        { offset: -20, name: 'Sunday Long Run', km: 14.0, pace: 316, hr: 147, cad: 175, elev: 48 },
+        { offset: -24, name: 'Cruise Intervals', km: 9.0, pace: 272, hr: 162, cad: 181, elev: 19 },
+        { offset: -26, name: '5 × 1km @ 10K Pace', km: 9.1, pace: 269, hr: 167, cad: 184, elev: 10 },
+        { offset: -29, name: 'Long Aerobic Intro', km: 13.0, pace: 318, hr: 146, cad: 174, elev: 40 },
+      ];
+
+      const runs = sampleRuns.map((r, i) => {
+        const d = addDaysIso(today, r.offset);
+        const splits = Array.from({ length: Math.min(Math.round(r.km), 16) }, (_, k) => {
+          const jitter = Math.round((Math.sin((i + 1) * (k + 2)) * 8));
+          return {
+            km: k + 1,
+            distance_km: 1,
+            duration_s: r.pace + jitter,
+            pace_sec: r.pace + jitter,
+            avg_hr: r.hr + Math.min(8, Math.floor(k * 0.8)),
+            cadence: r.cad,
+            elev_gain: Math.max(0, Math.round(r.elev / r.km)),
+          };
+        });
+        return {
+          id: `demo_${i}`,
+          date: d,
+          start_time: `${d}T06:45:00`,
+          name: r.name,
+          source: 'COROS',
+          distance_km: r.km,
+          duration_s: Math.round(r.km * r.pace),
+          pace_sec: r.pace,
+          avg_hr: r.hr,
+          max_hr: r.hr + 18,
+          cadence: r.cad,
+          elev_gain: r.elev,
+          training_load: Math.round(r.km * 7.8),
+          cardiac_drift_pct: Number((2.1 + (i % 4) * 0.7).toFixed(1)),
+          hr_zones: r.pace < 285
+            ? [{ zone: 1, pct: 8 }, { zone: 2, pct: 24 }, { zone: 3, pct: 28 }, { zone: 4, pct: 32 }, { zone: 5, pct: 8 }]
+            : [{ zone: 1, pct: 12 }, { zone: 2, pct: 68 }, { zone: 3, pct: 16 }, { zone: 4, pct: 4 }, { zone: 5, pct: 0 }],
+          splits,
+        };
+      });
+
+      const recovery = Array.from({ length: 14 }, (_, i) => ({
+        date: addDaysIso(today, -i),
+        rhr: 49 + ((i * 3) % 4) - 1,
+        hrv: 66 + Math.round(Math.sin(i * 0.9) * 8),
+        sleep_min: 430 + ((i * 17) % 55),
+        sleep_score: 79 + ((i * 5) % 14),
+        steps: 8400 + ((i * 713) % 4800),
+      }));
+
+      return {
+        ok: true,
+        demo: true,
+        source: 'demo-coros',
+        today_local: today,
+        synced_at: new Date().toISOString(),
+        runs,
+        recovery,
+        ytd: {
+          year: Number(today.slice(0, 4)),
+          total_km: 128.6,
+          run_count: 14,
+          pbs: {
+            longest_run: { distance_km: 15.1, duration_s: 4681, pace_sec: 310, date: addDaysIso(today, -10) },
+            fastest_1k: { distance_km: 1, duration_s: 232, pace_sec: 232, est_time_s: 232, date: addDaysIso(today, -5) },
+            fastest_5k: { distance_km: 5, duration_s: 1178, pace_sec: 236, est_time_s: 1178, date: addDaysIso(today, -5) },
+            fastest_10k: { distance_km: 10, duration_s: 2490, pace_sec: 249, est_time_s: 2490, date: addDaysIso(today, -14) },
+            fastest_hm: null,
+          },
+        },
+        _suggestedStart: startPhase1,
+      };
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const defaultState = () => {
+      const today = todayIso();
+      return {
+        workerUrl: DEFAULT_WORKER_URL,
+        athleteName: 'Hafiz',
+        theme: 'light', // light | dark | auto
+        accent: 'sky',  // sky | emerald | coral | indigo
+        activePhase: '10k',
+        planViewPhase: '10k',
+        autoSwitchPhase: true,
+        phase1Start: addDaysIso(mondayOfIso(today), -28),
+        phase2Start: null,
+        phase1CompletedAt: null,
+        maxHr: 192,
+        restingHr: 50,
+        dayStatus: {}, // { 'YYYY-MM-DD': 'done' | 'skipped' }
+        shoes: [
+          { id: 's1', name: 'ASICS Novablast 5', baseKm: 185, maxKm: 700, retired: false },
+          { id: 's2', name: 'Saucony Endorphin Pro 4', baseKm: 62, maxKm: 450, retired: false },
+        ],
+        runShoes: {},
+        runNotes: {},
+        adminPin: '',
+        unlocked: !READONLY_PARAM,
+      };
+    };
+
+    let state = loadState();
+    let appData = loadDataCache() || buildDemoData();
+    let currentTab = 'today';
+    let expandedWeek = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(syncCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncCloud && state.workerUrl && !READONLY_PARAM) {
+        pushCloudState().catch(() => {});
+      }
+    }
+
+    function loadDataCache() {
+      try {
+        const raw = localStorage.getItem(DATA_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function pushCloudState() {
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.adminPin) headers['X-Admin-Pin'] = state.adminPin;
+      await fetch(`${state.workerUrl.replace(/\/+$/, '')}/state`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          state: {
+            updatedAt: Date.now(),
+            athleteName: state.athleteName,
+            activePhase: state.activePhase,
+            phase1Start: state.phase1Start,
+            phase2Start: state.phase2Start,
+            autoSwitchPhase: state.autoSwitchPhase,
+            phase1CompletedAt: state.phase1CompletedAt,
+            maxHr: state.maxHr,
+            restingHr: state.restingHr,
+            shoes: state.shoes,
+            runShoes: state.runShoes,
+            runNotes: state.runNotes,
+            dayStatus: state.dayStatus,
+          },
+        }),
+      });
+    }
+
+    async function syncFromWorker(silent = false) {
+      if (!state.workerUrl) {
+        if (!silent) toast('Using demo data — add Worker URL in Settings');
+        return;
+      }
+      const icon = $('#sync-icon');
+      icon.classList.add('spin');
+      try {
+        const res = await fetch(state.workerUrl.replace(/\/+$/, ''), { cache: 'no-store' });
+        const json = await res.json();
+        if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+        appData = json;
+        localStorage.setItem(DATA_CACHE_KEY, JSON.stringify(json));
+        if (json.cloud_state) {
+          const cs = json.cloud_state;
+          ['athleteName', 'activePhase', 'phase1Start', 'phase2Start', 'autoSwitchPhase', 'phase1CompletedAt', 'maxHr', 'restingHr', 'shoes', 'runShoes', 'runNotes', 'dayStatus']
+            .forEach((k) => { if (cs[k] !== undefined) state[k] = cs[k]; });
+          saveState(false);
+        }
+        checkAutoPhaseTransition();
+        updateSyncBadge();
+        render();
+        if (!silent) toast(`Synced ${json.runs.length} COROS runs`);
+      } catch (err) {
+        updateSyncBadge(true);
+        if (!silent) toast(`Sync failed: ${err.message}`);
+      } finally {
+        icon.classList.remove('spin');
+      }
+    }
+
+    // Check if Phase 1 finished and auto-switch to Phase 2 (Sub 1:40 HM)
+    function checkAutoPhaseTransition() {
+      if (!state.autoSwitchPhase || state.activePhase !== '10k') return;
+      const today = appData.today_local || todayIso();
+      const endOfPhase1 = addDaysIso(state.phase1Start, PLANS['10k'].weeks * 7);
+      const sub40Run = (appData.runs || []).find((r) => r.date >= state.phase1Start && r.distance_km >= 9.8 && r.duration_s > 0 && r.duration_s <= 2400);
+      if (today >= endOfPhase1 || sub40Run) {
+        state.phase1CompletedAt = today;
+        state.activePhase = 'hm';
+        state.planViewPhase = 'hm';
+        if (!state.phase2Start) state.phase2Start = mondayOfIso(today);
+        saveState(true);
+        toast('Sub 40 10K complete! Switched to Sub 1:40 HM plan 🎉');
+      }
+    }
+
+    function canEdit() {
+      return !READONLY_PARAM && state.unlocked;
+    }
+
+    function applyTheme() {
+      let mode = state.theme;
+      if (mode === 'auto') {
+        mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = mode;
+      document.documentElement.dataset.accent = state.accent || 'sky';
+      $('#meta-theme-color').setAttribute('content', mode === 'dark' ? '#0b0d11' : '#f6f7f9');
+      $('#theme-icon').innerHTML = mode === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+
+    function updateSyncBadge(errored = false) {
+      const b = $('#sync-badge');
+      if (errored) {
+        b.className = 'pill danger';
+        b.innerHTML = '<span class="dot"></span>Sync Error';
+      } else if (appData.demo) {
+        b.className = 'pill accent';
+        b.innerHTML = '<span class="dot"></span>Demo Data';
+      } else {
+        b.className = 'pill ok';
+        b.innerHTML = '<span class="dot"></span>COROS Live';
+      }
+    }
+
+    // =========================================================================
+    // PLAN DATE MATCHING
+    // =========================================================================
+    function getPhaseStart(phaseId) {
+      if (phaseId === '10k') return state.phase1Start || mondayOfIso(todayIso());
+      if (state.phase2Start) return state.phase2Start;
+      return addDaysIso(getPhaseStart('10k'), PLANS['10k'].weeks * 7);
+    }
+
+    function runsByDate() {
+      const map = new Map();
+      for (const r of appData.runs || []) {
+        if (!map.has(r.date)) map.set(r.date, []);
+        map.get(r.date).push(r);
+      }
+      return map;
+    }
+
+    function getDayInfo(phaseId, weekIdx, dayIdx, runMap) {
+      const start = getPhaseStart(phaseId);
+      const date = addDaysIso(start, weekIdx * 7 + dayIdx);
+      const planDay = PLANS[phaseId].schedule[weekIdx].days[dayIdx];
+      const dayRuns = runMap.get(date) || [];
+      const totalKm = dayRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
+      const manual = state.dayStatus[date] || null;
+      const done = manual === 'done' || (planDay.km > 0 && totalKm >= Math.min(2, planDay.km * 0.5));
+      const skipped = manual === 'skipped';
+      return { date, planDay, dayRuns, totalKm, done, skipped, manual };
+    }
+
+    function getCurrentWeekIndex(phaseId) {
+      const today = appData.today_local || todayIso();
+      const start = getPhaseStart(phaseId);
+      const d = diffDays(start, today);
+      const wk = Math.floor(d / 7);
+      return Math.max(0, Math.min(PLANS[phaseId].weeks - 1, wk));
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function render() {
+      applyTheme();
+      updateSyncBadge();
+      $('#app-subtitle').textContent = `${state.athleteName ? state.athleteName + ' · ' : ''}${PLANS[state.activePhase].shortName}`;
+      renderToday();
+      renderPlan();
+      renderStats();
+      renderSettings();
+    }
+
+    function renderToday() {
+      const today = appData.today_local || todayIso();
+      const phaseId = state.activePhase;
+      const plan = PLANS[phaseId];
+      const runMap = runsByDate();
+      const wkIdx = getCurrentWeekIndex(phaseId);
+      const weekObj = plan.schedule[wkIdx];
+
+      const todayDayIdx = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7);
+      const todayInfo = getDayInfo(phaseId, wkIdx, todayDayIdx, runMap);
+
+      // Week totals
+      const weekDays = weekObj.days.map((_, idx) => getDayInfo(phaseId, wkIdx, idx, runMap));
+      const targetWeekKm = weekDays.reduce((s, d) => s + d.planDay.km, 0);
+      const doneWeekKm = weekDays.reduce((s, d) => s + d.totalKm, 0);
+      const weekPct = targetWeekKm > 0 ? Math.min(100, Math.round((doneWeekKm / targetWeekKm) * 100)) : 0;
+
+      // Recovery latest
+      const latestRec = (appData.recovery || [])[0] || {};
+      const recentRuns = (appData.runs || []).slice(0, 6);
+
+      const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
+
+      $('#today-content').innerHTML = `
+        ${showSwitchBanner ? `
+          <div class="banner">
+            <div>
+              <strong>Final week of Sub 40 10K!</strong>
+              <span>Once you finish race day, your tracker switches smoothly to the 10-week Sub 1:40 HM plan.</span>
+            </div>
+            ${canEdit() ? `<button class="btn primary sm" onclick="completePhase1()">Start Sub 1:40 HM →</button>` : ''}
+          </div>
+        ` : ''}
+
+        <!-- Today's Workout Hero -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="pill accent">${plan.badge} · ${plan.shortName}</span>
+              <span class="pill">Week ${weekObj.week} of ${plan.weeks} · ${weekObj.focus}</span>
+            </div>
+            ${todayInfo.done ? '<span class="pill ok">✓ Completed</span>' : todayInfo.skipped ? '<span class="pill warn">Skipped</span>' : typeBadge(todayInfo.planDay.type)}
+          </div>
+          <div class="hero-title">${esc(todayInfo.planDay.title)}</div>
+          <p class="hero-desc">${esc(todayInfo.planDay.note)}</p>
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-label">Distance</div>
+              <div class="metric-val mono">${todayInfo.planDay.km > 0 ? `${todayInfo.planDay.km} km` : 'Rest'}</div>
+            </div>
+            <div>
+              <div class="metric-label">Target Pace</div>
+              <div class="metric-val mono">${esc(todayInfo.planDay.pace)}</div>
+            </div>
+            <div>
+              <div class="metric-label">Logged Today</div>
+              <div class="metric-val mono">${todayInfo.totalKm > 0 ? `${todayInfo.totalKm.toFixed(1)} km` : '—'}</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            ${canEdit() && todayInfo.planDay.km > 0 ? `
+              <button class="btn ${todayInfo.done ? '' : 'primary'}" onclick="toggleDayStatus('${today}', '${todayInfo.done ? '' : 'done'}')">
+                ${todayInfo.done ? 'Undo Done' : 'Mark Done'}
+              </button>
+              <button class="btn ghost" onclick="toggleDayStatus('${today}', '${todayInfo.skipped ? '' : 'skipped'}')">
+                ${todayInfo.skipped ? 'Restore' : 'Skip Today'}
+              </button>
+            ` : ''}
+            <button class="btn ghost" style="margin-left:auto" onclick="switchTab('plan')">View Full Plan →</button>
+          </div>
+        </div>
+
+        <!-- Weekly Progress -->
+        <div class="card">
+          <div class="week-row">
+            <div>
+              <div class="card-title" style="margin-bottom:4px">This Week</div>
+              <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
+            </div>
+            <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
+          <div class="week-days">
+            ${weekDays.map((d, i) => `
+              <div class="day-chip ${d.date === today ? 'today' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}">
+                <span>${DAY_LABELS[i]}</span>
+                <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Recovery Pills -->
+        <div class="grid-3">
+          <div class="rec-tile">
+            <div class="metric-label">Sleep</div>
+            <div class="val mono">${fmtSleep(latestRec.sleep_min)}</div>
+            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'From COROS'}</div>
+          </div>
+          <div class="rec-tile">
+            <div class="metric-label">Resting HR</div>
+            <div class="val mono">${latestRec.rhr ? `${latestRec.rhr} bpm` : '—'}</div>
+            <div class="hint">Daily baseline</div>
+          </div>
+          <div class="rec-tile">
+            <div class="metric-label">HRV</div>
+            <div class="val mono">${latestRec.hrv ? `${latestRec.hrv} ms` : '—'}</div>
+            <div class="hint">${latestRec.hrv >= 60 ? 'Well recovered' : latestRec.hrv ? 'Easy day focus' : 'Overnight avg'}</div>
+          </div>
+        </div>
+
+        <!-- Recent Runs -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Runs</div>
+            <button class="btn ghost sm" onclick="switchTab('stats')">See Stats →</button>
+          </div>
+          <div class="run-list">
+            ${recentRuns.length ? recentRuns.map((r) => `
+              <div class="run-row" onclick="openRunModal('${esc(r.id)}')">
+                <div>
+                  <div class="run-name">${esc(r.name)}</div>
+                  <div class="run-meta">
+                    <span class="mono">${r.date}</span>
+                    ${r.avg_hr ? `<span class="mono">${r.avg_hr} bpm</span>` : ''}
+                    ${r.cardiac_drift_pct != null ? `<span class="mono">Drift ${r.cardiac_drift_pct}%</span>` : ''}
+                  </div>
+                </div>
+                <div class="run-stat">
+                  <div class="run-dist mono">${Number(r.distance_km).toFixed(2)} km</div>
+                  <div class="run-pace mono">${fmtPace(r.pace_sec)}/km · ${fmtTime(r.duration_s)}</div>
+                </div>
+              </div>
+            `).join('') : '<div class="empty">No runs synced yet.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlan() {
+      const viewPhase = state.planViewPhase || state.activePhase;
+      const plan = PLANS[viewPhase];
+      const runMap = runsByDate();
+      const today = appData.today_local || todayIso();
+      const curWk = getCurrentWeekIndex(viewPhase);
+      if (expandedWeek === null) expandedWeek = curWk;
+
+      const phaseTotalKm = plan.schedule.reduce((s, w) => s + w.days.reduce((a, d) => a + d.km, 0), 0);
+
+      $('#plan-content').innerHTML = `
+        <div class="seg">
+          <button class="${viewPhase === '10k' ? 'active' : ''}" onclick="setPlanView('10k')">
+            Phase 1 · Sub 40 10K (8w)
+          </button>
+          <button class="${viewPhase === 'hm' ? 'active' : ''}" onclick="setPlanView('hm')">
+            Phase 2 · Sub 1:40 HM (10w)
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:6px">
+            <div>
+              <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${plan.name}</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(plan.description)}</div>
+            </div>
+            <span class="pill accent mono">Goal ${plan.targetPace}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+            <span class="pill mono">Starts ${getPhaseStart(viewPhase)}</span>
+            <span class="pill mono">${plan.weeks} weeks · ${Math.round(phaseTotalKm)} km total</span>
+            ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" style="margin-left:auto" onclick="setActivePhase('${viewPhase}')">Set as Active Plan</button>` : `<span class="pill ok" style="margin-left:auto">Active Plan</span>`}
+          </div>
+        </div>
+
+        ${plan.schedule.map((w, wi) => {
+          const infos = w.days.map((_, di) => getDayInfo(viewPhase, wi, di, runMap));
+          const wkTarget = infos.reduce((s, x) => s + x.planDay.km, 0);
+          const wkDone = infos.reduce((s, x) => s + x.totalKm, 0);
+          const runDays = infos.filter((x) => x.planDay.km > 0);
+          const doneDays = runDays.filter((x) => x.done).length;
+          const isOpen = expandedWeek === wi;
+          return `
+            <div class="week-card">
+              <button class="week-head" onclick="toggleWeek(${wi})">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span style="font-weight:800;font-size:15px">Week ${w.week}</span>
+                    <span style="font-size:13px;color:var(--muted)">${esc(w.focus)}</span>
+                    ${viewPhase === state.activePhase && wi === curWk ? '<span class="pill accent">Current</span>' : ''}
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:3px" class="mono">
+                    ${doneDays}/${runDays.length} runs · ${wkDone.toFixed(1)} / ${wkTarget} km
+                  </div>
+                </div>
+                <span style="color:var(--muted);font-size:18px">${isOpen ? '−' : '+'}</span>
+              </button>
+              ${isOpen ? `
+                <div class="week-body">
+                  ${infos.map((info, di) => `
+                    <div class="plan-day">
+                      <div class="plan-day-left">
+                        <div class="plan-day-label">${DAY_LABELS[di]}</div>
+                        <div>
+                          <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)}</div>
+                          <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
+                          ${info.totalKm > 0 ? `<div style="font-size:11px;color:var(--ok);font-weight:700;margin-top:3px" class="mono">✓ Synced ${info.totalKm.toFixed(1)} km</div>` : ''}
+                        </div>
+                      </div>
+                      <div class="plan-day-right">
+                        ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
+                        ${info.planDay.km > 0 && canEdit() ? `
+                          <button class="btn sm ${info.done ? 'primary' : ''}" onclick="toggleDayStatus('${info.date}', '${info.done ? '' : 'done'}')">${info.done ? '✓' : 'Done'}</button>
+                        ` : info.done ? '<span class="pill ok">✓</span>' : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderStats() {
+      const runs = appData.runs || [];
+      const recovery = (appData.recovery || []).slice().reverse();
+      const phaseId = state.activePhase;
+      const plan = PLANS[phaseId];
+      const start = getPhaseStart(phaseId);
+
+      // Weekly mileage bars
+      const weekBars = plan.schedule.map((w, wi) => {
+        const ws = addDaysIso(start, wi * 7);
+        const we = addDaysIso(ws, 6);
+        const target = w.days.reduce((s, d) => s + d.km, 0);
+        const actual = runs
+          .filter((r) => r.date >= ws && r.date <= we)
+          .reduce((s, r) => s + Number(r.distance_km || 0), 0);
+        return { label: `W${w.week}`, target, actual: Number(actual.toFixed(1)) };
+      });
+      const maxKm = Math.max(20, ...weekBars.map((b) => Math.max(b.target, b.actual)));
+
+      // Race time predictor (Riegel formula from best >= 4.9km run)
+      const pbs = appData.ytd?.pbs || {};
+      const baseEffort = pbs.fastest_5k
+        ? { dist: 5, time: pbs.fastest_5k.est_time_s }
+        : pbs.fastest_10k
+          ? { dist: 10, time: pbs.fastest_10k.est_time_s }
+          : null;
+      const pred10k = baseEffort ? Math.round(baseEffort.time * Math.pow(10 / baseEffort.dist, 1.06)) : null;
+      const predHm = baseEffort ? Math.round(baseEffort.time * Math.pow(21.0975 / baseEffort.dist, 1.06)) : null;
+
+      // Sparkline SVG helper
+      const makeSpark = (vals, color) => {
+        const clean = vals.filter((v) => v != null);
+        if (clean.length < 2) return '<div class="empty">Not enough data yet</div>';
+        const min = Math.min(...clean) - 2;
+        const max = Math.max(...clean) + 2;
+        const w = 320, h = 100, pad = 10;
+        const pts = vals.map((v, i) => {
+          if (v == null) return null;
+          const x = pad + (i / Math.max(1, vals.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((v - min) / Math.max(1, max - min)) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).filter(Boolean).join(' ');
+        return `<svg viewBox="0 0 ${w} ${h}" class="spark-chart" preserveAspectRatio="none">
+          <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        </svg>`;
+      };
+
+      // Shoe mileage totals
+      const shoeTotals = (state.shoes || []).map((s) => {
+        const tagged = runs
+          .filter((r) => state.runShoes[r.id] === s.id)
+          .reduce((sum, r) => sum + Number(r.distance_km || 0), 0);
+        return { ...s, totalKm: Number((Number(s.baseKm || 0) + tagged).toFixed(1)) };
+      });
+
+      $('#stats-content').innerHTML = `
+        <!-- Weekly Mileage Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${plan.name} · Weekly Volume</div>
+            <span class="pill mono">YTD ${(appData.ytd?.total_km || 0).toFixed(0)} km</span>
+          </div>
+          <svg viewBox="0 0 560 180" class="bar-chart">
+            ${weekBars.map((b, i) => {
+              const slot = 560 / weekBars.length;
+              const bw = Math.min(28, slot * 0.56);
+              const x = i * slot + (slot - bw) / 2;
+              const th = (b.target / maxKm) * 136;
+              const ah = (b.actual / maxKm) * 136;
+              return `
+                <rect x="${x}" y="${150 - th}" width="${bw}" height="${Math.max(2, th)}" rx="6" fill="var(--surface-2)" stroke="var(--border)" />
+                ${ah > 0 ? `<rect x="${x}" y="${150 - ah}" width="${bw}" height="${Math.max(4, ah)}" rx="6" fill="var(--accent)" />` : ''}
+                <text x="${x + bw / 2}" y="170" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-mono)">${b.label}</text>
+              `;
+            }).join('')}
+          </svg>
+        </div>
+
+        <!-- Race Predictor -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Race Time Predictor</div>
+            <span class="pill">Riegel estimate</span>
+          </div>
+          <div class="pred-grid">
+            <div class="pred-box">
+              <div class="metric-label">Projected 10K</div>
+              <div class="pred-time mono">${pred10k ? fmtTime(pred10k) : '—'}</div>
+              <div style="font-size:12px;color:${pred10k && pred10k <= 2400 ? 'var(--ok)' : 'var(--muted)'}">
+                ${pred10k ? (pred10k <= 2400 ? 'On pace for Sub 40!' : `${fmtTime(pred10k - 2400)} to Sub 40`) : 'Sync a 5K+ effort'}
+              </div>
+            </div>
+            <div class="pred-box">
+              <div class="metric-label">Projected HM</div>
+              <div class="pred-time mono">${predHm ? fmtTime(predHm) : '—'}</div>
+              <div style="font-size:12px;color:${predHm && predHm <= 6000 ? 'var(--ok)' : 'var(--muted)'}">
+                ${predHm ? (predHm <= 6000 ? 'On pace for Sub 1:40!' : `${fmtTime(predHm - 6000)} to Sub 1:40`) : 'Sync a 5K+ effort'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recovery Sparklines -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">14-Day Resting HR</div>
+              <span class="pill mono">${recovery.at(-1)?.rhr ? `${recovery.at(-1).rhr} bpm` : '—'}</span>
+            </div>
+            ${makeSpark(recovery.map((d) => d.rhr), '#f43f5e')}
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">14-Day HRV</div>
+              <span class="pill mono">${recovery.at(-1)?.hrv ? `${recovery.at(-1).hrv} ms` : '—'}</span>
+            </div>
+            ${makeSpark(recovery.map((d) => d.hrv), '#10b981')}
+          </div>
+        </div>
+
+        <!-- Personal Bests -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Best Efforts</div></div>
+          <div class="grid-3">
+            <div class="pred-box"><div class="metric-label">Fastest 1K</div><div class="metric-val mono">${pbs.fastest_1k ? fmtPace(pbs.fastest_1k.pace_sec) : '—'}</div></div>
+            <div class="pred-box"><div class="metric-label">Fastest 5K</div><div class="metric-val mono">${pbs.fastest_5k ? fmtTime(pbs.fastest_5k.est_time_s) : '—'}</div></div>
+            <div class="pred-box"><div class="metric-label">Fastest 10K</div><div class="metric-val mono">${pbs.fastest_10k ? fmtTime(pbs.fastest_10k.est_time_s) : '—'}</div></div>
+          </div>
+        </div>
+
+        <!-- Shoes -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Shoe Rotation</div></div>
+          ${shoeTotals.length ? shoeTotals.map((s) => {
+            const pct = Math.min(100, Math.round((s.totalKm / (s.maxKm || 600)) * 100));
+            return `
+              <div class="shoe-row">
+                <div class="shoe-top">
+                  <span>${esc(s.name)}</span>
+                  <span class="mono" style="color:var(--muted)">${s.totalKm} / ${s.maxKm} km</span>
+                </div>
+                <div class="progress-track" style="margin:0;height:7px">
+                  <div class="progress-fill" style="width:${pct}%;background:${pct > 85 ? 'var(--warn)' : 'var(--accent)'}"></div>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="empty">No shoes added yet.</div>'}
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const editable = canEdit();
+      $('#settings-content').innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">COROS Sync Source</div>
+            <span class="pill ${appData.demo ? 'accent' : 'ok'}">${appData.demo ? 'Demo' : 'Intervals.icu'}</span>
+          </div>
+          <div class="field">
+            <label for="s-worker">Cloudflare Worker URL</label>
+            <input id="s-worker" type="url" placeholder="https://coros-runtrack-sync.yourname.workers.dev" value="${esc(state.workerUrl)}" ${editable ? '' : 'disabled'} />
+            <div class="field-hint">Connect COROS → Intervals.icu, deploy <code>worker/index.js</code>, then paste your Worker URL here.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${editable ? `<button class="btn primary" onclick="saveWorkerAndSync()">Save & Sync Now</button>` : ''}
+            <button class="btn" onclick="resetDemo()">Use Demo Data</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Training Plan & Auto-Switch</div></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-name">Runner Name</label>
+              <input id="s-name" type="text" value="${esc(state.athleteName)}" ${editable ? '' : 'disabled'} />
+            </div>
+            <div class="field">
+              <label for="s-start">Phase 1 Start Date (Sub 40 10K)</label>
+              <input id="s-start" type="date" value="${esc(state.phase1Start)}" ${editable ? '' : 'disabled'} />
+            </div>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div style="font-weight:700;font-size:14px">Auto-switch to Sub 1:40 HM</div>
+              <div style="font-size:12px;color:var(--muted)">Automatically activates Phase 2 after completing Week 8 or logging a Sub-40 10K.</div>
+            </div>
+            <input type="checkbox" id="s-autoswitch" ${state.autoSwitchPhase ? 'checked' : ''} ${editable ? '' : 'disabled'} style="width:18px;height:18px;accent-color:var(--accent)" />
+          </div>
+          ${editable ? `<button class="btn primary sm" style="margin-top:10px" onclick="savePlanSettings()">Save Plan Settings</button>` : ''}
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Appearance</div></div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="s-theme">Theme</label>
+              <select id="s-theme" onchange="setTheme(this.value)">
+                <option value="light" ${state.theme === 'light' ? 'selected' : ''}>Light</option>
+                <option value="dark" ${state.theme === 'dark' ? 'selected' : ''}>Dark</option>
+                <option value="auto" ${state.theme === 'auto' ? 'selected' : ''}>Auto (System)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Accent Color</label>
+              <div class="swatch-row">
+                ${[['sky', '#0ea5e9'], ['emerald', '#10b981'], ['coral', '#f43f5e'], ['indigo', '#6366f1']].map(([id, hex]) => `
+                  <button class="swatch ${state.accent === id ? 'active' : ''}" style="background:${hex}" onclick="setAccent('${id}')" aria-label="${id}"></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Shoe Rotation</div></div>
+          ${(state.shoes || []).map((s, i) => `
+            <div class="switch-row" style="border-bottom:1px solid var(--border)">
+              <div>
+                <div style="font-weight:700;font-size:14px">${esc(s.name)}</div>
+                <div style="font-size:12px;color:var(--muted)" class="mono">Base ${s.baseKm} km · Max ${s.maxKm} km</div>
+              </div>
+              ${editable ? `<button class="btn ghost sm" onclick="removeShoe(${i})">Remove</button>` : ''}
+            </div>
+          `).join('')}
+          ${editable ? `
+            <div class="grid-2" style="margin-top:12px">
+              <input id="new-shoe-name" placeholder="e.g. Nike Vaporfly 3" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text)" />
+              <button class="btn" onclick="addShoe()">+ Add Shoe</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RUN DETAIL MODAL
+    // =========================================================================
+    function openRunModal(id) {
+      const r = (appData.runs || []).find((x) => x.id === id);
+      if (!r) return;
+      const fastestPace = (r.splits || []).length ? Math.min(...r.splits.map((s) => s.pace_sec || 999)) : 300;
+      const slowestPace = (r.splits || []).length ? Math.max(...r.splits.map((s) => s.pace_sec || 300)) : 400;
+      const note = state.runNotes[r.id] || '';
+      const assignedShoe = state.runShoes[r.id] || '';
+
+      $('#run-modal-body').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">
+          <div>
+            <span class="pill accent" style="margin-bottom:8px">${esc(r.source || 'COROS')}</span>
+            <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${esc(r.name)}</h2>
+            <div style="font-size:13px;color:var(--muted)" class="mono">${esc(r.date)}</div>
+          </div>
+          <button class="btn icon" onclick="closeRunModal()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="hero-metrics" style="grid-template-columns:repeat(4,1fr)">
+          <div><div class="metric-label">Dist</div><div class="metric-val mono">${Number(r.distance_km).toFixed(2)}</div></div>
+          <div><div class="metric-label">Pace</div><div class="metric-val mono">${fmtPace(r.pace_sec)}</div></div>
+          <div><div class="metric-label">Time</div><div class="metric-val mono">${fmtTime(r.duration_s)}</div></div>
+          <div><div class="metric-label">Avg HR</div><div class="metric-val mono">${r.avg_hr || '—'}</div></div>
+        </div>
+
+        ${(r.splits || []).length ? `
+          <div style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:8px">Kilometer Splits</div>
+            ${r.splits.map((sp) => {
+              const span = Math.max(20, slowestPace - fastestPace);
+              const pct = Math.max(24, Math.min(100, Math.round(100 - ((sp.pace_sec - fastestPace) / span) * 60)));
+              return `
+                <div class="split-row">
+                  <span class="mono" style="color:var(--muted)">${sp.km}k</span>
+                  <div class="split-bar-wrap"><div class="split-bar" style="width:${pct}%"></div></div>
+                  <span class="mono" style="text-align:right;font-weight:600">${fmtPace(sp.pace_sec)}</span>
+                  <span class="mono" style="text-align:right;color:var(--muted)">${sp.avg_hr || '—'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        ${(r.hr_zones || []).length ? `
+          <div style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
+            ${r.hr_zones.map((z) => `
+              <div class="zone-row">
+                <span class="mono" style="color:var(--muted)">Z${z.zone}</span>
+                <div class="split-bar-wrap"><div class="split-bar" style="width:${Math.max(2, z.pct)}%;background:${['#94a3b8','#10b981','#0ea5e9','#f59e0b','#f43f5e'][z.zone - 1]}"></div></div>
+                <span class="mono" style="text-align:right">${z.pct}%</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${canEdit() ? `
+          <div class="field">
+            <label for="m-shoe">Shoe</label>
+            <select id="m-shoe" onchange="saveRunShoe('${esc(r.id)}', this.value)">
+              <option value="">None</option>
+              ${(state.shoes || []).map((s) => `<option value="${esc(s.id)}" ${assignedShoe === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label for="m-note">Notes</label>
+            <textarea id="m-note" rows="2" placeholder="How did it feel?" onblur="saveRunNote('${esc(r.id)}', this.value)">${esc(note)}</textarea>
+          </div>
+        ` : note ? `<div style="font-size:13px;color:var(--text-2);background:var(--surface-2);padding:12px;border-radius:12px">${esc(note)}</div>` : ''}
+      `;
+      $('#run-modal').classList.add('open');
+    }
+
+    function closeRunModal() { $('#run-modal').classList.remove('open'); }
+    $('#run-modal').addEventListener('click', (e) => { if (e.target.id === 'run-modal') closeRunModal(); });
+
+    // =========================================================================
+    // ACTIONS
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tab}`));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPlanView(phase) {
+      state.planViewPhase = phase;
+      expandedWeek = getCurrentWeekIndex(phase);
+      saveState(false);
+      renderPlan();
+    }
+
+    function setActivePhase(phase) {
+      state.activePhase = phase;
+      state.planViewPhase = phase;
+      if (phase === 'hm' && !state.phase2Start) state.phase2Start = mondayOfIso(todayIso());
+      saveState(true);
+      render();
+      toast(`Active plan switched to ${PLANS[phase].name}`);
+    }
+
+    function completePhase1() {
+      state.phase1CompletedAt = todayIso();
+      setActivePhase('hm');
+    }
+
+    function toggleWeek(wi) {
+      expandedWeek = expandedWeek === wi ? -1 : wi;
+      renderPlan();
+    }
+
+    function toggleDayStatus(date, status) {
+      if (!status) delete state.dayStatus[date];
+      else state.dayStatus[date] = status;
+      saveState(true);
+      render();
+      toast(status === 'done' ? 'Workout marked done' : status === 'skipped' ? 'Workout skipped' : 'Status cleared');
+    }
+
+    function setTheme(t) { state.theme = t; saveState(false); applyTheme(); }
+    function setAccent(a) { state.accent = a; saveState(false); render(); }
+
+    function saveWorkerAndSync() {
+      state.workerUrl = ($('#s-worker').value || '').trim().replace(/\/+$/, '');
+      saveState(false);
+      if (state.workerUrl) syncFromWorker(false);
+      else resetDemo();
+    }
+
+    function resetDemo() {
+      state.workerUrl = '';
+      appData = buildDemoData();
+      localStorage.removeItem(DATA_CACHE_KEY);
+      saveState(false);
+      render();
+      toast('Loaded demo COROS data');
+    }
+
+    function savePlanSettings() {
+      state.athleteName = ($('#s-name').value || '').trim() || 'Runner';
+      const st = $('#s-start').value;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(st)) state.phase1Start = st;
+      state.autoSwitchPhase = Boolean($('#s-autoswitch').checked);
+      saveState(true);
+      render();
+      toast('Plan settings saved');
+    }
+
+    function saveRunShoe(runId, shoeId) {
+      if (shoeId) state.runShoes[runId] = shoeId;
+      else delete state.runShoes[runId];
+      saveState(true);
+      renderStats();
+      toast('Shoe updated');
+    }
+
+    function saveRunNote(runId, val) {
+      state.runNotes[runId] = val.trim();
+      saveState(true);
+    }
+
+    function addShoe() {
+      const name = ($('#new-shoe-name').value || '').trim();
+      if (!name) return;
+      state.shoes.push({ id: `s_${Date.now()}`, name, baseKm: 0, maxKm: 600, retired: false });
+      saveState(true);
+      render();
+      toast('Shoe added');
+    }
+
+    function removeShoe(idx) {
+      state.shoes.splice(idx, 1);
+      saveState(true);
+      render();
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    $('#theme-toggle-btn').addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      setTheme(isDark ? 'light' : 'dark');
+    });
+    $('#sync-btn').addEventListener('click', () => syncFromWorker(false));
+
+    // Boot
+    checkAutoPhaseTransition();
+    render();
+    if (state.workerUrl) syncFromWorker(true);
+  </script>
+</body>
+</html>

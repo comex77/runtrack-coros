@@ -1,0 +1,17 @@
+name = "coros-runtrack-sync"
+main = "index.js"
+compatibility_date = "2025-12-01"
+keep_vars = true
+
+# Never commit secrets! Add them in Cloudflare Dashboard ->
+# Workers & Pages -> coros-runtrack-sync -> Settings -> Variables and Secrets:
+#   INTERVALS_API_KEY     (secret) - from intervals.icu/settings -> Developer Settings
+#   ADMIN_PIN             (secret) - optional passphrase to lock edits
+#   INTERVALS_ATHLETE_ID  (var)    - optional, defaults to "0" (API key owner)
+#   TIMEZONE_OFFSET_HOURS (var)    - optional, defaults to "8" (Malaysia UTC+8)
+#
+# Optional KV namespace for cross-device sync (shoes, notes, phase state):
+# Uncomment and replace YOUR_KV_NAMESPACE_ID after creating it in Cloudflare.
+# [[kv_namespaces]]
+# binding = "RUNTRACK_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
