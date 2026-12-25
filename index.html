@@ -1072,7 +1072,7 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         const savedUrl = String(parsed.workerUrl || '').trim();
-        const isOldFrontendUrl = /\/\/runtrack-coros\.syazwan-ghani\.workers\.dev\/?$/.test(savedUrl);
+        const isOldFrontendUrl = savedUrl.includes('runtrack-coros.syazwan-ghani.workers.dev');
         return { ...defaultState(), ...parsed, workerUrl: !savedUrl || isOldFrontendUrl ? DEFAULT_WORKER_URL : savedUrl };
       } catch {
         return defaultState();
@@ -1129,9 +1129,16 @@
       const icon = $('#sync-icon');
       icon.classList.add('spin');
       try {
-        const apiUrl = state.workerUrl.replace(/\/+(health)?$/i, '').replace(/\/+$/, '');
-        const res = await fetch(apiUrl, { cache: 'no-store' });
-        const ct = res.headers.get('content-type') || '';
+        let apiUrl = state.workerUrl.replace(/\/+(health)?$/i, '').replace(/\/+$/, '');
+        let res = await fetch(apiUrl, { cache: 'no-store' });
+        let ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json') && DEFAULT_WORKER_URL && apiUrl !== DEFAULT_WORKER_URL) {
+          state.workerUrl = DEFAULT_WORKER_URL;
+          saveState(false);
+          apiUrl = DEFAULT_WORKER_URL;
+          res = await fetch(apiUrl, { cache: 'no-store' });
+          ct = res.headers.get('content-type') || '';
+        }
         if (!ct.includes('application/json')) {
           throw new Error('URL returned HTML instead of Worker JSON. Use coros-runtrack-sync.syazwan-ghani.workers.dev');
         }
