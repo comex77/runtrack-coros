@@ -1129,7 +1129,12 @@
       const icon = $('#sync-icon');
       icon.classList.add('spin');
       try {
-        const res = await fetch(state.workerUrl.replace(/\/+$/, ''), { cache: 'no-store' });
+        const apiUrl = state.workerUrl.replace(/\/+(health)?$/i, '').replace(/\/+$/, '');
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          throw new Error('URL returned HTML instead of Worker JSON. Use coros-runtrack-sync.syazwan-ghani.workers.dev');
+        }
         const json = await res.json();
         if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
         appData = json;
@@ -1874,7 +1879,7 @@
     function setAccent(a) { state.accent = a; saveState(false); render(); }
 
     function saveWorkerAndSync() {
-      state.workerUrl = ($('#s-worker').value || '').trim().replace(/\/+$/, '');
+      state.workerUrl = ($('#s-worker').value || '').trim().replace(/\/+(health)?$/i, '').replace(/\/+$/, '');
       saveState(false);
       if (state.workerUrl) syncFromWorker(false);
       else resetDemo();
