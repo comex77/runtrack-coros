@@ -584,7 +584,15 @@
       padding: 0;
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s var(--ease-out);
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+    .week-card.is-current {
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+      box-shadow: inset 3.5px 0 0 var(--accent), var(--shadow);
+    }
+    .week-card.is-current-baseline {
+      border-color: color-mix(in srgb, var(--baseline) 42%, var(--border));
+      box-shadow: inset 3.5px 0 0 var(--baseline), var(--shadow);
     }
     .week-head {
       width: 100%;
@@ -801,6 +809,77 @@
     .split-bar { height: 100%; background: color-mix(in srgb, var(--accent) 72%, var(--muted)); border-radius: 999px; transition: width 0.35s var(--ease-out); }
     .split-bar.fastest { background: linear-gradient(90deg, #10b981, #34d399); box-shadow: 0 0 8px rgba(16, 185, 129, 0.35); }
     .zone-row { display: grid; grid-template-columns: 26px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; }
+    .hr-stack-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-2);
+      gap: 2px;
+    }
+    .hr-stack-seg { height: 100%; transition: width 0.35s var(--ease-out); }
+    .hr-stack-seg:first-child { border-radius: 999px 0 0 999px; }
+    .hr-stack-seg:last-child { border-radius: 0 999px 999px 0; }
+    .hr-stack-seg:only-child { border-radius: 999px; }
+    .hr-stack-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .hr-stack-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .hr-stack-legend strong { color: var(--text); font-weight: 700; }
+
+    /* Pull-to-refresh indicator */
+    .ptr-indicator {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -64px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: transform 0.22s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+    .ptr-indicator.pulling { transition: none; }
+    .ptr-indicator.visible { opacity: 1; }
+    .ptr-indicator.ready { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* Shimmer loading skeleton */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .skel-line {
+      height: 13px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in srgb, var(--surface-2) 55%, var(--surface)) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s ease-in-out infinite;
+    }
 
     /* Toast */
     .toast {
@@ -839,6 +918,10 @@
   </style>
 </head>
 <body>
+  <div class="ptr-indicator" id="ptr-indicator" aria-hidden="true">
+    <svg id="ptr-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+    <span id="ptr-label">Pull to sync COROS</span>
+  </div>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -852,7 +935,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <span class="pill" id="sync-badge"><span class="dot"></span>Demo Data</span>
+        <span class="pill" id="sync-badge"><span class="dot"></span>Syncing...</span>
         <button class="btn icon" id="theme-toggle-btn" title="Toggle Light/Dark" aria-label="Toggle theme">
           <svg id="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -1420,7 +1503,11 @@
     };
 
     let state = loadState();
-    let appData = loadDataCache() || buildDemoData();
+    const cachedData = loadDataCache();
+    let initialLoading = Boolean(state.workerUrl && !cachedData);
+    let appData = cachedData || (state.workerUrl
+      ? { ok: true, demo: false, today_local: todayIso(), runs: [], recovery: [], ytd: { total_km: 0, pbs: {} } }
+      : buildDemoData());
     let currentTab = 'overview';
     let expandedWeek = null;
     let overviewDayIdx = null;
@@ -1429,7 +1516,7 @@
     let speedworkExpanded = false;
     let editingShoeIdx = null;
     let deferredInstallPrompt = null;
-    let lastSyncAt = appData?.synced_at ? Date.parse(appData.synced_at) || 0 : 0;
+    let lastSyncAt = appData?._cachedAt || (appData?.synced_at ? Date.parse(appData.synced_at) || 0 : 0);
     let isSyncing = false;
 
     function loadState() {
@@ -1513,6 +1600,7 @@
         const json = await res.json();
         if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
         appData = json;
+        initialLoading = false;
         lastSyncAt = Date.now();
         localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ ...json, _cachedAt: lastSyncAt }));
         if (json.cloud_state) {
@@ -1526,6 +1614,9 @@
         render();
         if (!silent) toast(`Synced ${json.runs.length} COROS runs`);
       } catch (err) {
+        const wasInitial = initialLoading;
+        initialLoading = false;
+        if (wasInitial) render();
         updateSyncBadge(true);
         if (!silent) toast(`Sync failed: ${err.message}`);
       } finally {
@@ -1585,6 +1676,11 @@
         b.innerHTML = '<span class="dot"></span>Sync Error';
         if (d) d.className = 'sync-dot err';
         $('#sync-btn').setAttribute('title', 'Sync failed — tap to retry');
+      } else if (initialLoading) {
+        b.className = 'pill accent';
+        b.innerHTML = '<span class="dot"></span>Syncing...';
+        if (d) d.className = 'sync-dot demo';
+        $('#sync-btn').setAttribute('title', 'Syncing COROS data...');
       } else if (appData.demo) {
         b.className = 'pill accent';
         b.innerHTML = '<span class="dot"></span>Demo Data';
@@ -1657,10 +1753,39 @@
     // =========================================================================
     // RENDERERS
     // =========================================================================
+    function renderSkeleton() {
+      return `
+        <div class="skel-card" style="padding:22px">
+          <div class="skel-line" style="width:42%;height:16px"></div>
+          <div class="skel-line" style="width:74%;height:24px"></div>
+          <div class="skel-line" style="width:92%;height:12px"></div>
+          <div class="skel-line" style="width:100%;height:56px;border-radius:14px"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel-line" style="width:36%"></div>
+          <div class="skel-line" style="width:55%;height:22px"></div>
+          <div class="skel-line" style="width:100%;height:42px;border-radius:12px"></div>
+        </div>
+        <div class="skel-card">
+          <div class="skel-line" style="width:30%"></div>
+          <div class="skel-line" style="width:100%;height:44px;border-radius:12px"></div>
+          <div class="skel-line" style="width:100%;height:44px;border-radius:12px"></div>
+        </div>
+      `;
+    }
+
     function render() {
       applyTheme();
       updateSyncBadge();
       $('#app-subtitle').textContent = `${state.athleteName ? state.athleteName + ' · ' : ''}${PLANS[state.activePhase].shortName}`;
+      if (initialLoading) {
+        const skel = renderSkeleton();
+        $('#overview-content').innerHTML = skel;
+        $('#schedule-content').innerHTML = skel;
+        $('#recovery-content').innerHTML = skel;
+        renderSettings();
+        return;
+      }
       renderOverview();
       renderSchedule();
       renderRecovery();
@@ -2071,7 +2196,7 @@
         </div>
 
         ${viewPhase === '10k' ? `
-          <div class="week-card ${baseOpen ? 'open' : ''}" data-acc="baseline" data-week-acc="baseline">
+          <div class="week-card ${baseOpen ? 'open' : ''} ${isBeforePhase1 ? 'is-current-baseline' : ''}" data-acc="baseline" data-week-acc="baseline">
             <button class="week-head" onclick="toggleWeek('baseline')">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2142,14 +2267,15 @@
           const runDays = activeInfos.filter((x) => x.planDay.km > 0);
           const doneDays = runDays.filter((x) => x.done).length;
           const isOpen = expandedWeek === wi;
+          const isCurWeek = !isBeforePhase1 && viewPhase === state.activePhase && wi === curWk;
           return `
-            <div class="week-card ${isOpen ? 'open' : ''}" data-week-acc="${wi}">
+            <div class="week-card ${isOpen ? 'open' : ''} ${isCurWeek ? 'is-current' : ''}" data-week-acc="${wi}">
               <button class="week-head" onclick="toggleWeek(${wi})">
                 <div>
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <span style="font-weight:800;font-size:15px">Week ${w.week}</span>
                     <span style="font-size:13px;color:var(--muted)">${esc(w.focus)}</span>
-                    ${!isBeforePhase1 && viewPhase === state.activePhase && wi === curWk ? '<span class="pill accent">Current</span>' : ''}
+                    ${isCurWeek ? '<span class="pill accent">Current</span>' : ''}
                   </div>
                   <div style="font-size:12px;color:var(--muted);margin-top:3px" class="mono">
                     ${fmtShortDate(infos[0].date)} – ${fmtShortDate(infos[6].date)} · ${doneDays}/${runDays.length} runs · ${wkDone.toFixed(1)} / ${wkTarget} km
@@ -2439,18 +2565,22 @@
             </div>
           ` : ''}
 
-          ${(r.hr_zones || []).length ? `
-            <div style="margin-bottom:16px">
-              <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
-              ${r.hr_zones.map((z) => `
-                <div class="zone-row">
-                  <span class="mono" style="color:var(--muted)">Z${z.zone}</span>
-                  <div class="split-bar-wrap"><div class="split-bar" style="width:${Math.max(2, z.pct)}%;background:${['#94a3b8','#10b981','#0ea5e9','#f59e0b','#f43f5e'][z.zone - 1]}"></div></div>
-                  <span class="mono" style="text-align:right">${z.pct}%</span>
+          ${(r.hr_zones || []).length ? (() => {
+            const zColors = ['#94a3b8', '#10b981', '#0ea5e9', '#f59e0b', '#f43f5e'];
+            const nonZero = r.hr_zones.filter((z) => Number(z.pct) > 0);
+            const list = nonZero.length ? nonZero : r.hr_zones;
+            return `
+              <div style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
+                <div class="hr-stack-bar">
+                  ${list.map((z) => `<div class="hr-stack-seg" style="width:${Math.max(2, z.pct)}%;background:${zColors[z.zone - 1] || zColors[0]}" title="Z${z.zone}: ${z.pct}%"></div>`).join('')}
                 </div>
-              `).join('')}
-            </div>
-          ` : ''}
+                <div class="hr-stack-legend mono">
+                  ${list.map((z) => `<span><i class="run-dot" style="background:${zColors[z.zone - 1] || zColors[0]}"></i>Z${z.zone} <strong>${z.pct}%</strong></span>`).join('')}
+                </div>
+              </div>
+            `;
+          })() : ''}
 
           ${canEdit() ? `
             <div class="field">
@@ -2764,6 +2894,68 @@
       }
     });
     setInterval(() => updateSyncBadge(), 60000);
+
+    // Native Pull-to-Refresh for installed PWA
+    (function setupPullToRefresh() {
+      const pill = $('#ptr-indicator');
+      const label = $('#ptr-label');
+      const icon = $('#ptr-icon');
+      if (!pill) return;
+      let startY = 0;
+      let pullDist = 0;
+      let active = false;
+      const THRESHOLD = 68;
+
+      const resetPill = () => {
+        pill.classList.remove('pulling', 'visible', 'ready');
+        pill.style.transform = 'translate(-50%, -64px)';
+        if (icon) { icon.classList.remove('spin'); icon.style.transform = ''; }
+      };
+
+      document.addEventListener('touchstart', (e) => {
+        if (isSyncing || document.body.classList.contains('modal-open')) return;
+        if ((window.scrollY || 0) > 2) return;
+        if (!e.touches || e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        pullDist = 0;
+        active = true;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!active || !e.touches || e.touches.length !== 1) return;
+        if ((window.scrollY || 0) > 2) { active = false; resetPill(); return; }
+        const raw = e.touches[0].clientY - startY;
+        if (raw <= 10) {
+          if (pullDist > 0) { pullDist = 0; resetPill(); }
+          return;
+        }
+        pullDist = Math.min(96, raw * 0.55);
+        pill.classList.add('pulling', 'visible');
+        pill.classList.toggle('ready', pullDist >= THRESHOLD);
+        pill.style.transform = `translate(-50%, ${Math.round(pullDist - 54)}px)`;
+        if (icon) icon.style.transform = `rotate(${Math.round(pullDist * 3.2)}deg)`;
+        if (label) label.textContent = pullDist >= THRESHOLD ? 'Release to sync' : 'Pull to sync COROS';
+      }, { passive: true });
+
+      const endPull = async () => {
+        if (!active) return;
+        active = false;
+        if (pullDist >= THRESHOLD && state.workerUrl) {
+          pill.classList.remove('pulling');
+          pill.classList.add('visible', 'ready');
+          pill.style.transform = 'translate(-50%, 6px)';
+          if (icon) { icon.style.transform = ''; icon.classList.add('spin'); }
+          if (label) label.textContent = 'Syncing COROS...';
+          try { await syncFromWorker(false); } finally { resetPill(); }
+        } else {
+          resetPill();
+        }
+        pullDist = 0;
+      };
+
+      document.addEventListener('touchend', endPull, { passive: true });
+      document.addEventListener('touchcancel', () => { active = false; pullDist = 0; resetPill(); }, { passive: true });
+    })();
 
     // Boot
     checkAutoPhaseTransition();
