@@ -37,11 +37,15 @@
       --warn-soft: rgba(245, 158, 11, 0.14);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.12);
-      --interval: #f43f5e;
+      --base: #059669;
+      --base-soft: rgba(16, 185, 129, 0.12);
+      --recovery: #0891b2;
+      --recovery-soft: rgba(6, 182, 212, 0.13);
+      --interval: #e11d48;
       --interval-soft: rgba(244, 63, 94, 0.12);
-      --tempo: #f59e0b;
-      --tempo-soft: rgba(245, 158, 11, 0.13);
-      --long: #3b82f6;
+      --tempo: #d97706;
+      --tempo-soft: rgba(245, 158, 11, 0.14);
+      --long: #2563eb;
       --long-soft: rgba(59, 130, 246, 0.12);
       --baseline: #6366f1;
       --baseline-soft: rgba(99, 102, 241, 0.12);
@@ -66,6 +70,16 @@
       --shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
       --shadow-lg: 0 28px 64px -20px rgba(0, 0, 0, 0.78);
       --accent-ink: #6ee7b7;
+      --base: #34d399;
+      --base-soft: rgba(16, 185, 129, 0.16);
+      --recovery: #22d3ee;
+      --recovery-soft: rgba(6, 182, 212, 0.16);
+      --interval: #fb7185;
+      --interval-soft: rgba(244, 63, 94, 0.16);
+      --tempo: #fbbf24;
+      --tempo-soft: rgba(245, 158, 11, 0.16);
+      --long: #60a5fa;
+      --long-soft: rgba(59, 130, 246, 0.16);
       --baseline: #a5b4fc;
       --baseline-soft: rgba(129, 140, 248, 0.16);
     }
@@ -254,6 +268,8 @@
     .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
     .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
     .pill.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .pill.base { background: var(--base-soft); color: var(--base); border-color: transparent; }
+    .pill.recovery { background: var(--recovery-soft); color: var(--recovery); border-color: transparent; }
     .pill.interval { background: var(--interval-soft); color: var(--interval); border-color: transparent; }
     .pill.tempo { background: var(--tempo-soft); color: var(--tempo); border-color: transparent; }
     .pill.long { background: var(--long-soft); color: var(--long); border-color: transparent; }
@@ -375,6 +391,8 @@
     .hero-dark .pill.baseline { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; border-color: transparent; }
     .hero-dark .pill.ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: transparent; }
     .hero-dark .pill.warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: transparent; }
+    .hero-dark .pill.base { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: transparent; }
+    .hero-dark .pill.recovery { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border-color: transparent; }
     .hero-dark .pill.interval { background: rgba(244, 63, 94, 0.24); color: #fda4af; border-color: transparent; }
     .hero-dark .pill.tempo { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: transparent; }
     .hero-dark .pill.long { background: rgba(59, 130, 246, 0.24); color: #93c5fd; border-color: transparent; }
@@ -610,9 +628,14 @@
     .plan-day:last-child { border-bottom: none; }
     .plan-day-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
     .plan-day-label { width: 34px; font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 2px; flex-shrink: 0; }
-    .plan-day-title { font-weight: 700; font-size: 13px; }
+    .plan-day-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .plan-day-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .plan-day-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .plan-day-bar { width: 3.5px; align-self: stretch; min-height: 28px; border-radius: 999px; flex-shrink: 0; background: var(--border-strong); }
+    .type-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--muted); }
+    .type-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .day-type-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: -1px; }
+    .day-chip.today .day-type-dot { background: rgba(255, 255, 255, 0.9) !important; }
 
     /* Charts & Pred */
     .bar-chart { width: 100%; height: 170px; display: block; }
@@ -1244,16 +1267,23 @@
       toast._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function typeBadge(type) {
-      const map = {
-        interval: { cls: 'interval', label: 'Intervals' },
-        tempo: { cls: 'tempo', label: 'Tempo' },
-        long: { cls: 'long', label: 'Long Run' },
-        race: { cls: 'accent', label: 'Race Day' },
-        easy: { cls: 'ok', label: 'Easy' },
-        rest: { cls: '', label: 'Rest' },
-      };
-      const t = map[type] || map.easy;
+    function getWorkoutStyle(dayOrType) {
+      const type = typeof dayOrType === 'string' ? dayOrType : (dayOrType?.type || 'easy');
+      const title = typeof dayOrType === 'object' ? (dayOrType?.title || '') : '';
+      const note = typeof dayOrType === 'object' ? (dayOrType?.note || '') : '';
+      if (type === 'interval') return { cls: 'interval', label: 'Speedwork', color: 'var(--interval)' };
+      if (type === 'tempo') return { cls: 'tempo', label: 'Speedwork', color: 'var(--tempo)' };
+      if (type === 'long') return { cls: 'long', label: 'Long Aerobic', color: 'var(--long)' };
+      if (type === 'race') return { cls: 'accent', label: 'Race Day', color: 'var(--accent)' };
+      if (type === 'rest') return { cls: '', label: 'Rest', color: 'var(--border-strong)' };
+      if (/recovery|shakeout/i.test(title) || /\brecovery\b/i.test(note)) {
+        return { cls: 'recovery', label: 'Recovery Run', color: 'var(--recovery)' };
+      }
+      return { cls: 'base', label: 'Base Run', color: 'var(--base)' };
+    }
+
+    function typeBadge(dayOrType) {
+      const t = getWorkoutStyle(dayOrType);
       return `<span class="pill ${t.cls}">${t.label}</span>`;
     }
 
@@ -1698,7 +1728,7 @@
           ? '<span class="pill ok">✓ Completed</span>'
           : todayInfo.skipped
             ? '<span class="pill warn">Skipped</span>'
-            : typeBadge(todayInfo.planDay.type);
+            : typeBadge(todayInfo.planDay);
 
       const firstPlanRun = weekDays.find((d) => !d.preStart && d.planDay.km > 0) || weekDays[5];
       const nextStripHtml = isPreStartToday
@@ -1813,18 +1843,22 @@
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
             <div class="week-days">
-              ${weekDays.map((d, i) => `
-                <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
-                  <span>${DAY_LABELS[i]}</span>
-                  <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
-                </button>
-              `).join('')}
+              ${weekDays.map((d, i) => {
+                const ws = getWorkoutStyle(d.planDay);
+                return `
+                  <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
+                    <span>${DAY_LABELS[i]}</span>
+                    <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
+                    ${d.planDay.km > 0 ? `<span class="day-type-dot" style="background:${ws.color}"></span>` : ''}
+                  </button>
+                `;
+              }).join('')}
             </div>
             ${selectedDay ? `
               <div class="day-preview">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
                   <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
-                  ${selectedDay.preStart ? '<span class="pill baseline">Baseline</span>' : typeBadge(selectedDay.planDay.type)}
+                  ${selectedDay.preStart ? '<span class="pill baseline">Baseline</span>' : typeBadge(selectedDay.planDay)}
                 </div>
                 <div style="font-size:12px;color:var(--text-2)">
                   ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
@@ -1988,6 +2022,12 @@
             ${viewPhase === '10k' ? `<span class="pill baseline mono">Baseline ${baseStats.count} runs · ${baseStats.km} km</span>` : ''}
             ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" style="margin-left:auto" onclick="setActivePhase('${viewPhase}')">Set as Active Plan</button>` : `<span class="pill ok" style="margin-left:auto">Active Plan</span>`}
           </div>
+          <div class="type-legend">
+            <span><i class="run-dot" style="background:var(--base)"></i>Base Run</span>
+            <span><i class="run-dot" style="background:var(--interval)"></i>Speedwork</span>
+            <span><i class="run-dot" style="background:var(--long)"></i>Long Aerobic</span>
+            <span><i class="run-dot" style="background:var(--recovery)"></i>Recovery Run</span>
+          </div>
         </div>
 
         <div class="week-card ${speedworkExpanded ? 'open' : ''}" data-acc="speedwork">
@@ -2016,7 +2056,7 @@
                         <div class="plan-day-label mono" style="width:42px;color:${!isBeforePhase1 && wi === curWk && state.activePhase === viewPhase ? 'var(--accent-ink)' : 'var(--muted)'}">W${w.week} <span style="font-weight:400">${daysCount}d</span></div>
                         <div>
                           <div class="plan-day-title" style="font-size:12px">Tue: ${esc(tue.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--interval)">(${esc(tue.planDay.pace)})</span></div>
-                          <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono">(${esc(thu.planDay.pace)})</span></div>
+                          <div class="plan-day-sub" style="font-size:12px">Thu: ${esc(thu.planDay.title.replace(/^Speedwork:\s*/, ''))} <span class="mono" style="color:var(--tempo)">(${esc(thu.planDay.pace)})</span></div>
                         </div>
                       </div>
                       <div class="plan-day-right">
@@ -2120,22 +2160,30 @@
               <div class="week-collapse">
                 <div class="week-collapse-inner">
                   <div class="week-body">
-                    ${infos.map((info, di) => `
-                      <div class="plan-day">
-                        <div class="plan-day-left">
-                          <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
-                          <div>
-                            <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(info.planDay.title)} ${info.preStart ? '<span class="pill baseline">Baseline</span>' : ''}</div>
-                            <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
-                            ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
+                    ${infos.map((info, di) => {
+                      const ws = getWorkoutStyle(info.planDay);
+                      const barColor = info.preStart ? 'var(--baseline)' : ws.color;
+                      return `
+                        <div class="plan-day">
+                          <div class="plan-day-left">
+                            <span class="plan-day-bar" style="background:${barColor}"></span>
+                            <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
+                            <div>
+                              <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">
+                                <span>${esc(info.planDay.title)}</span>
+                                ${info.preStart ? '<span class="pill baseline">Baseline</span>' : info.planDay.km > 0 ? typeBadge(info.planDay) : ''}
+                              </div>
+                              <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono" style="color:${barColor};font-weight:600">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
+                              ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
+                            </div>
+                          </div>
+                          <div class="plan-day-right">
+                            ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
+                            ${info.done ? '<span class="pill ok">✓</span>' : info.skipped ? '<span class="pill warn">Skipped</span>' : ''}
                           </div>
                         </div>
-                        <div class="plan-day-right">
-                          ${info.date === today ? '<span class="pill accent">Today</span>' : ''}
-                          ${info.done ? '<span class="pill ok">✓</span>' : info.skipped ? '<span class="pill warn">Skipped</span>' : ''}
-                        </div>
-                      </div>
-                    `).join('')}
+                      `;
+                    }).join('')}
                   </div>
                 </div>
               </div>
