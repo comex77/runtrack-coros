@@ -2409,6 +2409,59 @@
       `;
     }
 
+    const COROS_ZONE_COLORS = ['#94a3b8', '#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#a855f7'];
+
+    function getCorosHrZones() {
+      const hp = appData.hr_profile || null;
+      const runs = appData.runs || [];
+      const rec = appData.recovery || [];
+
+      const observedMax = runs.reduce((m, r) => Math.max(m, Number(r.max_hr || 0)), 0);
+      const maxHr = hp?.max_hr || (observedMax >= 150 ? Math.round(observedMax) : null) || state.maxHr || 195;
+      const latestRhr = latestRecoveryMetric(rec, 'rhr').val || hp?.resting_hr || state.restingHr || 58;
+      const lthr = hp?.lthr || Math.round(maxHr * 0.885);
+
+      if (hp?.zones && hp.zones.length >= 4) {
+        return {
+          synced: true,
+          maxHr,
+          restingHr: latestRhr,
+          lthr,
+          zones: hp.zones.map((z, i) => ({
+            ...z,
+            color: COROS_ZONE_COLORS[i] || COROS_ZONE_COLORS[0],
+            range: z.min && z.max ? `${z.min}–${z.max} bpm` : z.max ? `< ${z.max + 1} bpm` : `> ${(z.min || 1) - 1} bpm`,
+          })),
+        };
+      }
+
+      // Official COROS 6-Zone Lactate Threshold HR model
+      const z1Hi = Math.round(lthr * 0.80);
+      const z2Hi = Math.round(lthr * 0.90);
+      const z3Hi = Math.round(lthr * 0.95);
+      const z4Hi = Math.round(lthr * 1.02);
+      const z5Hi = Math.round(lthr * 1.06);
+      const defs = [
+        { zone: 1, name: 'Recovery', min: null, max: z1Hi },
+        { zone: 2, name: 'Aerobic Endurance', min: z1Hi + 1, max: z2Hi },
+        { zone: 3, name: 'Aerobic Power', min: z2Hi + 1, max: z3Hi },
+        { zone: 4, name: 'Threshold', min: z3Hi + 1, max: z4Hi },
+        { zone: 5, name: 'Anaerobic Endurance', min: z4Hi + 1, max: z5Hi },
+        { zone: 6, name: 'Anaerobic Power', min: z5Hi + 1, max: null },
+      ];
+      return {
+        synced: false,
+        maxHr,
+        restingHr: latestRhr,
+        lthr,
+        zones: defs.map((z, i) => ({
+          ...z,
+          color: COROS_ZONE_COLORS[i],
+          range: z.min && z.max ? `${z.min}–${z.max} bpm` : z.max ? `< ${z.max + 1} bpm` : `> ${z.min - 1} bpm`,
+        })),
+      };
+    }
+
     function renderRecovery() {
       const recAll = appData.recovery || [];
       const last7 = recAll.slice(0, 7);
@@ -2419,6 +2472,7 @@
       const latestHrv = latestRecoveryMetric(recAll, 'hrv');
       const latestSteps = latestRecoveryMetric(recAll, 'steps');
       const latestDate = latestSleep.date || latestHrv.date || latestRhr.date || latestSteps.date || last7[0]?.date || 'No date';
+      const corosHr = getCorosHrZones();
 
       const avg = (arr) => {
         const clean = arr.filter((v) => v != null && Number.isFinite(v));
@@ -2481,6 +2535,24 @@
             <div class="val mono">${latestSteps.val != null ? Number(latestSteps.val).toLocaleString() : '—'}</div>
             <div class="hint">COROS activity${dateTag(latestSteps.date)}</div>
           </div>
+        </div>
+
+        <!-- COROS Heart Rate Zones -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">COROS Heart Rate Zones</div>
+            <span class="pill ${corosHr.synced ? 'ok' : 'accent'} mono">${corosHr.synced ? 'Synced' : `Max ${corosHr.maxHr} · LT ${corosHr.lthr}`}</span>
+          </div>
+          ${corosHr.zones.map((z) => `
+            <div class="plan-day" style="padding:8px 0;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                <span class="run-dot" style="background:${z.color};width:9px;height:9px"></span>
+                <span class="mono" style="font-size:12px;font-weight:800;color:${z.color};min-width:22px">Z${z.zone}</span>
+                <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(z.name)}</span>
+              </div>
+              <span class="mono" style="font-size:12px;font-weight:700;color:var(--text-2);flex-shrink:0">${z.range}</span>
+            </div>
+          `).join('')}
         </div>
 
         <!-- 7-Day Recovery Log -->
@@ -2674,17 +2746,26 @@
           ` : ''}
 
           ${(r.hr_zones || []).length ? (() => {
-            const zColors = ['#94a3b8', '#10b981', '#0ea5e9', '#f59e0b', '#f43f5e'];
+            const corosZones = getCorosHrZones().zones;
             const nonZero = r.hr_zones.filter((z) => Number(z.pct) > 0);
             const list = nonZero.length ? nonZero : r.hr_zones;
             return `
               <div style="margin-bottom:16px">
-                <div class="card-title" style="margin-bottom:8px">Heart Rate Zones</div>
+                <div class="card-title" style="margin-bottom:8px">COROS Heart Rate Zones</div>
                 <div class="hr-stack-bar">
-                  ${list.map((z) => `<div class="hr-stack-seg" style="width:${Math.max(2, z.pct)}%;background:${zColors[z.zone - 1] || zColors[0]}" title="Z${z.zone}: ${z.pct}%"></div>`).join('')}
+                  ${list.map((z) => {
+                    const meta = corosZones[z.zone - 1];
+                    const col = COROS_ZONE_COLORS[z.zone - 1] || COROS_ZONE_COLORS[0];
+                    const tip = meta ? `Z${z.zone} ${meta.name} (${meta.range}): ${z.pct}%` : `Z${z.zone}: ${z.pct}%`;
+                    return `<div class="hr-stack-seg" style="width:${Math.max(2, z.pct)}%;background:${col}" title="${esc(tip)}"></div>`;
+                  }).join('')}
                 </div>
                 <div class="hr-stack-legend mono">
-                  ${list.map((z) => `<span><i class="run-dot" style="background:${zColors[z.zone - 1] || zColors[0]}"></i>Z${z.zone} <strong>${z.pct}%</strong></span>`).join('')}
+                  ${list.map((z) => {
+                    const meta = corosZones[z.zone - 1];
+                    const col = COROS_ZONE_COLORS[z.zone - 1] || COROS_ZONE_COLORS[0];
+                    return `<span title="${esc(meta ? `${meta.name} · ${meta.range}` : '')}"><i class="run-dot" style="background:${col}"></i>Z${z.zone} <strong>${z.pct}%</strong></span>`;
+                  }).join('')}
                 </div>
               </div>
             `;

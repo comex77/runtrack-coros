@@ -376,7 +376,8 @@ function isRunActivity(a) {
 
 function normalizeHrZones(zoneTimes) {
   if (!Array.isArray(zoneTimes) || zoneTimes.length === 0) return null;
-  const secs = zoneTimes.slice(0, 5).map((v) => Math.max(0, Math.round(Number(v || 0))));
+  const maxZones = zoneTimes.length >= 6 && Number(zoneTimes[5] || 0) > 0 ? 6 : 5;
+  const secs = zoneTimes.slice(0, maxZones).map((v) => Math.max(0, Math.round(Number(v || 0))));
   while (secs.length < 5) secs.push(0);
   const total = secs.reduce((a, b) => a + b, 0);
   if (total <= 0) return null;
@@ -385,6 +386,58 @@ function normalizeHrZones(zoneTimes) {
     seconds: s,
     pct: Math.round((s / total) * 100),
   }));
+}
+
+function extractHrProfile(athleteData, runActivities, recovery) {
+  const sportSettings = Array.isArray(athleteData?.sportSettings) ? athleteData.sportSettings : [];
+  const runSetting =
+    sportSettings.find((s) => Array.isArray(s?.types) && s.types.some((t) => String(t).toLowerCase() === 'run')) ||
+    sportSettings[0] ||
+    null;
+
+  const latestWithZones = (runActivities || []).find((a) => Array.isArray(a?.icu_hr_zones) && a.icu_hr_zones.length >= 4);
+  const rawUpper =
+    (Array.isArray(runSetting?.hr_zones) && runSetting.hr_zones.length >= 4 ? runSetting.hr_zones : null) ||
+    (Array.isArray(latestWithZones?.icu_hr_zones) ? latestWithZones.icu_hr_zones : null);
+  const rawNames = Array.isArray(runSetting?.hr_zone_names) ? runSetting.hr_zone_names : [];
+
+  const maxHr =
+    numOrNull(runSetting?.max_hr) ||
+    numOrNull(athleteData?.max_hr) ||
+    numOrNull(latestWithZones?.max_heartrate) ||
+    null;
+  const lthr =
+    numOrNull(runSetting?.lthr) ||
+    numOrNull(athleteData?.lthr) ||
+    numOrNull(latestWithZones?.lthr) ||
+    null;
+  const latestRhr = (recovery || []).find((d) => d.rhr != null)?.rhr ?? numOrNull(athleteData?.icu_resting_hr);
+
+  const defaultNames = ['Recovery', 'Aerobic Endurance', 'Aerobic Power', 'Threshold', 'Anaerobic Endurance', 'Anaerobic Power'];
+  let zones = null;
+  if (rawUpper && rawUpper.length >= 4) {
+    const clean = rawUpper.slice(0, 6).map((v) => Math.round(Number(v))).filter((v) => Number.isFinite(v) && v > 0);
+    if (clean.length >= 4) {
+      zones = clean.map((hi, idx) => {
+        const prev = idx === 0 ? null : clean[idx - 1];
+        const isLast = idx === clean.length - 1;
+        return {
+          zone: idx + 1,
+          name: rawNames[idx] || defaultNames[idx] || `Zone ${idx + 1}`,
+          min: prev ? prev + 1 : null,
+          max: isLast && hi >= (maxHr || 220) ? null : hi,
+        };
+      });
+    }
+  }
+
+  return {
+    source: zones ? 'intervals.icu' : 'estimated',
+    max_hr: maxHr ? Math.round(maxHr) : null,
+    resting_hr: latestRhr ? Math.round(latestRhr) : null,
+    lthr: lthr ? Math.round(lthr) : null,
+    zones,
+  };
 }
 
 function emptyPbs() {
@@ -626,7 +679,7 @@ export default {
     const lookbackStart = formatDate(addDays(nowLocal, -160)); // ~23 weeks covers both blocks
     const oldestActs = lookbackStart < yearStart ? lookbackStart : yearStart;
 
-    const [actsRes, wellnessRes, cloudState] = await Promise.all([
+    const [actsRes, wellnessRes, athleteRes, cloudState] = await Promise.all([
       icuGetJson(
         `/athlete/${encodeURIComponent(athleteId)}/activities?oldest=${oldestActs}&newest=${today}`,
         apiKey
@@ -635,6 +688,7 @@ export default {
         `/athlete/${encodeURIComponent(athleteId)}/wellness?oldest=${wellnessStart}&newest=${today}`,
         apiKey
       ),
+      icuGetJson(`/athlete/${encodeURIComponent(athleteId)}`, apiKey).catch(() => ({ ok: false, data: null })),
       kv ? kv.get(CLOUD_STATE_KEY, 'json').catch(() => null) : Promise.resolve(null),
     ]);
 
@@ -794,6 +848,8 @@ export default {
       pbs,
     };
 
+    const hr_profile = extractHrProfile(athleteRes?.ok ? athleteRes.data : null, runActivities, recovery);
+
     const payload = {
       ok: true,
       source: 'coros-intervals-icu',
@@ -803,6 +859,7 @@ export default {
       runs,
       recovery,
       ytd,
+      hr_profile,
       cloud_sync_enabled: Boolean(kv),
       cloud_state: cloudState || null,
     };
@@ -812,10 +869,12 @@ export default {
         athlete_id: athleteId,
         activities_status: actsRes.status,
         wellness_status: wellnessRes.status,
+        athlete_status: athleteRes?.status ?? null,
         raw_activities: rawActivities.length,
         runs_count: runs.length,
         fit_downloads: fitDownloads,
         recovery_days: recovery.length,
+        hr_profile,
       };
     }
 
