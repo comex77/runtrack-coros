@@ -376,9 +376,10 @@ function isRunActivity(a) {
 
 function normalizeHrZones(zoneTimes) {
   if (!Array.isArray(zoneTimes) || zoneTimes.length === 0) return null;
-  const maxZones = zoneTimes.length >= 6 && Number(zoneTimes[5] || 0) > 0 ? 6 : 5;
-  const secs = zoneTimes.slice(0, maxZones).map((v) => Math.max(0, Math.round(Number(v || 0))));
-  while (secs.length < 5) secs.push(0);
+  const z1to5 = zoneTimes.slice(0, 5).map((v) => Math.max(0, Math.round(Number(v || 0))));
+  while (z1to5.length < 5) z1to5.push(0);
+  const z6Plus = zoneTimes.slice(5).reduce((s, v) => s + Math.max(0, Math.round(Number(v || 0))), 0);
+  const secs = z6Plus > 0 ? [...z1to5, z6Plus] : z1to5;
   const total = secs.reduce((a, b) => a + b, 0);
   if (total <= 0) return null;
   return secs.map((s, i) => ({

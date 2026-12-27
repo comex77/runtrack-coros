@@ -2462,6 +2462,36 @@
       };
     }
 
+    function getRunCorosHrZones(r) {
+      const coros = getCorosHrZones();
+      const rawZones = Array.isArray(r?.hr_zones) ? r.hr_zones : [];
+      const rawSecs = rawZones.reduce((s, z) => s + Number(z.seconds || 0), 0);
+      const dur = Number(r?.duration_s || 0);
+      const truncated = dur > 0 && rawSecs > 0 && rawSecs < dur * 0.85;
+
+      // Use COROS 6-zone BPM thresholds against km splits when worker zones were truncated (Z6/Z7 dropped)
+      // or when Intervals.icu custom zones aren't synced
+      const validSplits = (r?.splits || []).filter((sp) => Number(sp.avg_hr) > 0 && Number(sp.duration_s) > 0);
+      if (validSplits.length && (truncated || !coros.synced)) {
+        const secs = new Array(coros.zones.length).fill(0);
+        for (const sp of validSplits) {
+          const hr = Number(sp.avg_hr);
+          let zi = coros.zones.findIndex((z) => z.max != null && hr <= z.max);
+          if (zi === -1) zi = coros.zones.length - 1;
+          secs[zi] += Number(sp.duration_s);
+        }
+        const total = secs.reduce((a, b) => a + b, 0);
+        if (total > 0) {
+          return secs.map((s, i) => ({
+            zone: i + 1,
+            seconds: Math.round(s),
+            pct: Math.round((s / total) * 100),
+          }));
+        }
+      }
+      return rawZones;
+    }
+
     function renderRecovery() {
       const recAll = appData.recovery || [];
       const last7 = recAll.slice(0, 7);
@@ -2745,10 +2775,12 @@
             </div>
           ` : ''}
 
-          ${(r.hr_zones || []).length ? (() => {
+          ${(() => {
+            const runZones = getRunCorosHrZones(r);
+            if (!runZones.length) return '';
             const corosZones = getCorosHrZones().zones;
-            const nonZero = r.hr_zones.filter((z) => Number(z.pct) > 0);
-            const list = nonZero.length ? nonZero : r.hr_zones;
+            const nonZero = runZones.filter((z) => Number(z.pct) > 0);
+            const list = nonZero.length ? nonZero : runZones;
             return `
               <div style="margin-bottom:16px">
                 <div class="card-title" style="margin-bottom:8px">COROS Heart Rate Zones</div>
@@ -2769,7 +2801,7 @@
                 </div>
               </div>
             `;
-          })() : ''}
+          })()}
 
           ${canEdit() ? `
             <div class="field">
