@@ -1340,6 +1340,20 @@
       d.setUTCDate(d.getUTCDate() + shift);
       return d.toISOString().slice(0, 10);
     };
+    const fmtShortDate = (iso) => {
+      if (!iso) return '';
+      const parts = String(iso).split('-');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${Number(parts[2])} ${months[Number(parts[1]) - 1] || ''}`;
+    };
+    const latestRecoveryMetric = (list, key) => {
+      for (const row of list || []) {
+        if (row && row[key] != null && Number.isFinite(Number(row[key]))) {
+          return { val: Number(row[key]), date: row.date, row };
+        }
+      }
+      return { val: null, date: null, row: null };
+    };
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function toast(msg) {
@@ -1813,14 +1827,18 @@
       const nextDayIdx = (todayDayIdx + 1) % 7;
       const tomorrowInfo = getDayInfo(phaseId, nextWkIdx, nextDayIdx, runMap);
 
-      // Week totals
+      // Week totals (exclude pre-start baseline days in Week 1)
       const weekDays = weekObj.days.map((_, idx) => getDayInfo(phaseId, wkIdx, idx, runMap));
-      const targetWeekKm = weekDays.reduce((s, d) => s + d.planDay.km, 0);
-      const doneWeekKm = weekDays.reduce((s, d) => s + d.totalKm, 0);
+      const activeWeekDays = weekDays.filter((d) => !d.preStart);
+      const targetWeekKm = activeWeekDays.reduce((s, d) => s + d.planDay.km, 0);
+      const doneWeekKm = activeWeekDays.reduce((s, d) => s + d.totalKm, 0);
       const weekPct = targetWeekKm > 0 ? Math.min(100, Math.round((doneWeekKm / targetWeekKm) * 100)) : 0;
 
-      // Latest recovery glance
-      const latestRec = (appData.recovery || [])[0] || {};
+      // Latest recovery glance (fallback to most recent non-null day if today hasn't synced yet)
+      const recList = appData.recovery || [];
+      const latestSleep = latestRecoveryMetric(recList, 'sleep_min');
+      const latestRhr = latestRecoveryMetric(recList, 'rhr');
+      const latestHrv = latestRecoveryMetric(recList, 'hrv');
       const recentRuns = runs.slice(0, showAllRecentRuns ? 10 : 4);
       const baseStats = getBaselineStats();
 
@@ -1862,14 +1880,17 @@
 
       // Current calendar week (Mon-Sun) for Baseline pre-start view
       const calMon = mondayOfIso(today);
+      const phase1Start = getPhaseStart('10k');
       const calWeekDays = DAY_LABELS.map((_, i) => {
         const dStr = addDaysIso(calMon, i);
         const dRuns = runMap.get(dStr) || [];
         const dKm = Number(dRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0).toFixed(1));
-        return { date: dStr, dayRuns: dRuns, totalKm: dKm, done: dKm > 0 };
+        const inPlan = dStr >= phase1Start;
+        const planDay = inPlan ? PLANS['10k'].schedule[0].days[i] : null;
+        return { date: dStr, dayRuns: dRuns, totalKm: dKm, done: dKm > 0, inPlan, planDay };
       });
-      const calWeekKm = calWeekDays.reduce((s, d) => s + d.totalKm, 0);
-      const calWeekRuns = calWeekDays.reduce((s, d) => s + d.dayRuns.length, 0);
+      const calWeekKm = calWeekDays.filter((d) => !d.inPlan).reduce((s, d) => s + d.totalKm, 0);
+      const calWeekRuns = calWeekDays.filter((d) => !d.inPlan).reduce((s, d) => s + d.dayRuns.length, 0);
       const calWeekBarPct = Math.min(100, Math.round((calWeekKm / 30) * 100));
 
       const selectedDay = overviewDayIdx != null
@@ -1935,25 +1956,35 @@
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${calWeekBarPct}%;background:var(--baseline)"></div></div>
             <div class="week-days">
-              ${calWeekDays.map((d, i) => `
-                <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''}" onclick="selectOverviewDay(${i})">
-                  <span>${DAY_LABELS[i]}</span>
-                  <span class="d-km">${d.done ? d.totalKm.toFixed(1) : '·'}</span>
-                </button>
-              `).join('')}
+              ${calWeekDays.map((d, i) => {
+                const ws = d.planDay ? getWorkoutStyle(d.planDay) : null;
+                return `
+                  <button type="button" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''}" onclick="selectOverviewDay(${i})">
+                    <span>${DAY_LABELS[i]}</span>
+                    <span class="d-km">${d.done ? d.totalKm.toFixed(1) : d.planDay && d.planDay.km > 0 ? d.planDay.km : '·'}</span>
+                    ${d.planDay && d.planDay.km > 0 ? `<span class="day-type-dot" style="background:${ws.color}"></span>` : ''}
+                  </button>
+                `;
+              }).join('')}
             </div>
             ${selectedDay ? `
               <div class="day-preview">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-                  <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date})</strong>
-                  <span class="pill ${selectedDay.done ? 'ok' : 'baseline'}">${selectedDay.done ? `${selectedDay.totalKm.toFixed(1)} km logged` : 'No run logged'}</span>
+                  <strong style="font-size:13px">${DAY_LABELS[overviewDayIdx]} (${selectedDay.date})${selectedDay.planDay ? ` · ${esc(selectedDay.planDay.title)}` : ''}</strong>
+                  ${selectedDay.inPlan
+                    ? typeBadge(selectedDay.planDay)
+                    : `<span class="pill ${selectedDay.done ? 'ok' : 'baseline'}">${selectedDay.done ? `${selectedDay.totalKm.toFixed(1)} km logged` : 'Baseline'}</span>`}
                 </div>
                 ${selectedDay.dayRuns.length ? selectedDay.dayRuns.map((r) => `
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:12px;cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
                     <span style="font-weight:600">${esc(r.name)} →</span>
                     <span class="mono" style="color:var(--muted)">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km</span>
                   </div>
-                `).join('') : '<div style="font-size:12px;color:var(--muted)">Rest or optional easy Baseline run before 1 Jan 2027.</div>'}
+                `).join('') : selectedDay.planDay ? `
+                  <div style="font-size:12px;color:var(--text-2)">
+                    ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
+                  </div>
+                ` : '<div style="font-size:12px;color:var(--muted)">Rest or optional easy Baseline run before 1 Jan 2027.</div>'}
               </div>
             ` : ''}
           </div>
@@ -1997,18 +2028,18 @@
         <div class="grid-3 rec-glance" style="cursor:pointer" onclick="switchTab('recovery')" title="Open Recovery tab">
           <div class="rec-tile">
             <div class="metric-label">Sleep</div>
-            <div class="val mono">${fmtSleep(latestRec.sleep_min)}</div>
-            <div class="hint">${latestRec.sleep_score ? `Score ${latestRec.sleep_score}` : 'Recovery →'}</div>
+            <div class="val mono">${fmtSleep(latestSleep.val)}</div>
+            <div class="hint">${latestSleep.row?.sleep_score ? `Score ${latestSleep.row.sleep_score}` : latestSleep.date && latestSleep.date !== today ? fmtShortDate(latestSleep.date) : 'Recovery →'}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Resting HR</div>
-            <div class="val mono">${latestRec.rhr ? `${latestRec.rhr} bpm` : '—'}</div>
-            <div class="hint">Morning</div>
+            <div class="val mono">${latestRhr.val ? `${latestRhr.val} bpm` : '—'}</div>
+            <div class="hint">${latestRhr.date && latestRhr.date !== today ? fmtShortDate(latestRhr.date) : 'Morning'}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">HRV</div>
-            <div class="val mono">${latestRec.hrv ? `${latestRec.hrv} ms` : '—'}</div>
-            <div class="hint">${latestRec.hrv >= 60 ? 'Ready' : latestRec.hrv ? 'Easy day' : 'Overnight'}</div>
+            <div class="val mono">${latestHrv.val ? `${latestHrv.val} ms` : '—'}</div>
+            <div class="hint">${latestHrv.date && latestHrv.date !== today ? fmtShortDate(latestHrv.date) : latestHrv.val >= 60 ? 'Ready' : latestHrv.val ? 'Easy day' : 'Overnight'}</div>
           </div>
         </div>
 
@@ -2320,8 +2351,15 @@
     }
 
     function renderRecovery() {
-      const last7 = (appData.recovery || []).slice(0, 7);
-      const latest = last7[0] || {};
+      const recAll = appData.recovery || [];
+      const last7 = recAll.slice(0, 7);
+      const today = appData.today_local || todayIso();
+
+      const latestSleep = latestRecoveryMetric(recAll, 'sleep_min');
+      const latestRhr = latestRecoveryMetric(recAll, 'rhr');
+      const latestHrv = latestRecoveryMetric(recAll, 'hrv');
+      const latestSteps = latestRecoveryMetric(recAll, 'steps');
+      const latestDate = latestSleep.date || latestHrv.date || latestRhr.date || latestSteps.date || last7[0]?.date || 'No date';
 
       const avg = (arr) => {
         const clean = arr.filter((v) => v != null && Number.isFinite(v));
@@ -2335,26 +2373,28 @@
       let readyLabel = 'Steady Training';
       let readyTone = 'accent';
       let readyNote = 'Normal baseline — stick to the scheduled workout today.';
-      if (latest.sleep_min && latest.sleep_min < 330) {
+      if (latestSleep.val && latestSleep.val < 330) {
         readyLabel = 'Low Sleep · Keep Easy';
         readyTone = 'warn';
-        readyNote = `Only ${fmtSleep(latest.sleep_min)} logged. Prioritize easy Zone 2 or extra rest tonight.`;
-      } else if (latest.rhr && avgRhr7 && latest.rhr >= avgRhr7 + 4) {
+        readyNote = `Only ${fmtSleep(latestSleep.val)} logged${latestSleep.date && latestSleep.date !== today ? ` (${fmtShortDate(latestSleep.date)})` : ''}. Prioritize easy Zone 2 or extra rest tonight.`;
+      } else if (latestRhr.val && avgRhr7 && latestRhr.val >= avgRhr7 + 4) {
         readyLabel = 'Elevated RHR · Easy Day';
         readyTone = 'warn';
-        readyNote = `Resting HR (${latest.rhr} bpm) is +${latest.rhr - avgRhr7} bpm above 7-day avg (${avgRhr7}). Back off intensity.`;
-      } else if (latest.hrv && avgHrv7 && latest.hrv >= avgHrv7 && (!latest.sleep_min || latest.sleep_min >= 400)) {
+        readyNote = `Resting HR (${latestRhr.val} bpm) is +${latestRhr.val - avgRhr7} bpm above 7-day avg (${avgRhr7}). Back off intensity.`;
+      } else if (latestHrv.val && avgHrv7 && latestHrv.val >= avgHrv7 && (!latestSleep.val || latestSleep.val >= 400)) {
         readyLabel = 'Primed & Ready';
         readyTone = 'ok';
-        readyNote = `HRV (${latest.hrv} ms) is on or above 7-day baseline (${avgHrv7} ms). Great day for quality work.`;
+        readyNote = `HRV (${latestHrv.val} ms) is on or above 7-day baseline (${avgHrv7} ms). Great day for quality work.`;
       }
+
+      const dateTag = (d) => (d && d !== today ? ` · ${fmtShortDate(d)}` : '');
 
       $('#recovery-content').innerHTML = `
         <!-- Readiness Summary -->
         <div class="hero-card tone-${readyTone}">
           <div class="hero-top">
             <span class="pill ${readyTone}">${readyLabel}</span>
-            <span class="pill mono">${latest.date || 'No date'}</span>
+            <span class="pill mono">${latestDate}</span>
           </div>
           <div class="hero-title" style="font-size:21px">Daily Readiness</div>
           <p class="hero-desc" style="margin-bottom:0">${esc(readyNote)}</p>
@@ -2363,24 +2403,24 @@
         <!-- 4 Morning KPIs -->
         <div class="grid-2">
           <div class="rec-tile">
-            <div class="metric-label">Sleep (Last Night)</div>
-            <div class="val mono">${fmtSleep(latest.sleep_min)}</div>
-            <div class="hint">${avgSleep7 ? `7d avg ${fmtSleep(avgSleep7)}` : 'From COROS'}</div>
+            <div class="metric-label">Sleep (Latest)</div>
+            <div class="val mono">${fmtSleep(latestSleep.val)}</div>
+            <div class="hint">${avgSleep7 ? `7d avg ${fmtSleep(avgSleep7)}` : 'From COROS'}${dateTag(latestSleep.date)}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Resting Heart Rate</div>
-            <div class="val mono">${latest.rhr ? `${latest.rhr} bpm` : '—'}</div>
-            <div class="hint">${avgRhr7 ? `7d avg ${avgRhr7} bpm` : 'Daily baseline'}</div>
+            <div class="val mono">${latestRhr.val ? `${latestRhr.val} bpm` : '—'}</div>
+            <div class="hint">${avgRhr7 ? `7d avg ${avgRhr7} bpm` : 'Daily baseline'}${dateTag(latestRhr.date)}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Overnight HRV</div>
-            <div class="val mono">${latest.hrv ? `${latest.hrv} ms` : '—'}</div>
-            <div class="hint">${avgHrv7 ? `7d avg ${avgHrv7} ms` : 'Recovery status'}</div>
+            <div class="val mono">${latestHrv.val ? `${latestHrv.val} ms` : '—'}</div>
+            <div class="hint">${avgHrv7 ? `7d avg ${avgHrv7} ms` : 'Recovery status'}${dateTag(latestHrv.date)}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Daily Steps</div>
-            <div class="val mono">${latest.steps != null ? Number(latest.steps).toLocaleString() : '—'}</div>
-            <div class="hint">COROS activity</div>
+            <div class="val mono">${latestSteps.val != null ? Number(latestSteps.val).toLocaleString() : '—'}</div>
+            <div class="hint">COROS activity${dateTag(latestSteps.date)}</div>
           </div>
         </div>
 
@@ -2519,8 +2559,9 @@
     function openRunModal(id) {
       const r = (appData.runs || []).find((x) => x.id === id);
       if (!r) return;
-      const fastestPace = (r.splits || []).length ? Math.min(...r.splits.map((s) => s.pace_sec || 999)) : 300;
-      const slowestPace = (r.splits || []).length ? Math.max(...r.splits.map((s) => s.pace_sec || 300)) : 400;
+      const validSplitPaces = (r.splits || []).map((s) => Number(s.pace_sec)).filter((p) => Number.isFinite(p) && p > 0);
+      const fastestPace = validSplitPaces.length ? Math.min(...validSplitPaces) : 300;
+      const slowestPace = validSplitPaces.length ? Math.max(...validSplitPaces) : 400;
       const note = state.runNotes[r.id] || '';
       const assignedShoe = state.runShoes[r.id] || '';
 
@@ -2750,6 +2791,7 @@
 
     function resetDemo() {
       state.workerUrl = '';
+      initialLoading = false;
       appData = buildDemoData();
       localStorage.removeItem(DATA_CACHE_KEY);
       saveState(false);

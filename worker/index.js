@@ -500,7 +500,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    const kv = env.COROS_RUNTRACK_KV || env['coros-runtrack-kv'] || null;
+    const kv = env.COROS_RUNTRACK_KV || env['coros-runtrack-kv'] || env.RUNTRACK_KV || null;
     const expectedPin = (env.ADMIN_PIN || '').trim();
 
     // 1. Health check
