@@ -111,20 +111,36 @@
     .app-shell {
       max-width: 720px;
       margin: 0 auto;
-      padding: 16px 14px calc(var(--nav-h) + 42px + env(safe-area-inset-bottom));
+      padding: 0 14px calc(var(--nav-h) + 42px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 720px) {
-      .app-shell { padding: 26px 22px 64px; }
+      .app-shell { padding: 10px 22px 64px; }
     }
 
     /* Header */
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 35;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin: 0 -14px 14px;
+      padding: max(12px, env(safe-area-inset-top)) 14px 11px;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s var(--ease-out), background-color 0.25s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+    .topbar.scrolled {
+      border-bottom-color: var(--border);
+      box-shadow: 0 6px 20px -14px rgba(15, 23, 42, 0.24);
+    }
+    @media (min-width: 720px) {
+      .topbar { margin: 0 -22px 16px; padding: 14px 22px 12px; }
     }
 
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
@@ -452,7 +468,45 @@
       overflow: hidden;
       margin: 10px 0 13px;
     }
-    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.5s var(--ease-out); }
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #34d399);
+      transition: width 0.65s var(--ease-out);
+    }
+    .progress-fill.week-bar::after {
+      content: '';
+      position: absolute;
+      right: 1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+    }
+    .shoe-wear-dots { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
+    .shoe-wear-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .run-quick-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: -4px 0 14px;
+    }
+    .run-quick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
 
     .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .day-chip {
@@ -1954,7 +2008,7 @@
               </div>
               <span class="pill baseline mono">${baseStats.count} total</span>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${calWeekBarPct}%;background:var(--baseline)"></div></div>
+            <div class="progress-track"><div class="progress-fill week-bar" data-target-w="${calWeekBarPct}%" style="width:${calWeekBarPct}%;background:linear-gradient(90deg,var(--baseline),#818cf8)"></div></div>
             <div class="week-days">
               ${calWeekDays.map((d, i) => {
                 const ws = d.planDay ? getWorkoutStyle(d.planDay) : null;
@@ -1997,7 +2051,7 @@
               </div>
               <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${weekPct}%"></div></div>
+            <div class="progress-track"><div class="progress-fill week-bar" data-target-w="${weekPct}%" style="width:${weekPct}%"></div></div>
             <div class="week-days">
               ${weekDays.map((d, i) => {
                 const ws = getWorkoutStyle(d.planDay);
@@ -2090,6 +2144,11 @@
                 <span style="font-weight:800;font-size:14px">Shoe Rotation</span>
                 <span class="pill mono">${shoeTotals.length} active</span>
                 ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
+                ${shoeTotals.length ? `<span class="shoe-wear-dots" aria-hidden="true">${shoeTotals.map((s) => {
+                  const p = Math.round((s.totalKm / (s.maxKm || 600)) * 100);
+                  const col = p >= 100 ? 'var(--danger)' : p > 85 ? 'var(--warn)' : 'var(--ok)';
+                  return `<span class="shoe-wear-dot" style="background:${col}" title="${esc(s.name)}: ${s.totalKm}/${s.maxKm} km"></span>`;
+                }).join('')}</span>` : ''}
               </div>
               <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
                 ${totalShoeKm.toLocaleString()} km${retiredCount ? ` · ${retiredCount} retired` : ''} · Tap to <span data-acc-hint>${shoesExpanded ? 'hide' : 'view'}</span>
@@ -2587,6 +2646,14 @@
             <div><div class="metric-label">Avg HR</div><div class="metric-val mono">${r.avg_hr || '—'}</div></div>
           </div>
 
+          ${(r.cadence || r.elev_gain || r.max_hr) ? `
+            <div class="run-quick-chips mono">
+              ${r.cadence ? `<span class="run-quick-chip">👟 ${Math.round(r.cadence)} spm</span>` : ''}
+              ${r.elev_gain ? `<span class="run-quick-chip">⛰️ +${Math.round(r.elev_gain)} m</span>` : ''}
+              ${r.max_hr ? `<span class="run-quick-chip">❤️ Max ${Math.round(r.max_hr)}</span>` : ''}
+            </div>
+          ` : ''}
+
           ${(r.splits || []).length ? `
             <div style="margin-bottom:16px">
               <div class="card-title" style="margin-bottom:8px">Kilometer Splits</div>
@@ -2701,6 +2768,13 @@
       currentTab = tab;
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tab}`));
+      if (tab === 'overview') {
+        const bar = document.querySelector('#overview-content .week-bar');
+        if (bar && bar.dataset && bar.dataset.targetW) {
+          bar.style.width = '0%';
+          requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = bar.dataset.targetW; }));
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2998,6 +3072,14 @@
       document.addEventListener('touchend', endPull, { passive: true });
       document.addEventListener('touchcancel', () => { active = false; pullDist = 0; resetPill(); }, { passive: true });
     })();
+
+    // Sticky topbar hairline shadow on scroll
+    const topbarEl = document.querySelector('.topbar');
+    if (topbarEl) {
+      const onScroll = () => topbarEl.classList.toggle('scrolled', (window.scrollY || 0) > 6);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
 
     // Boot
     checkAutoPhaseTransition();
