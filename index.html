@@ -981,7 +981,14 @@
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; animation: tabEnter 0.24s var(--ease-out); }
-    @keyframes tabEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-pane.active .stack > * { animation: cardEnter 0.34s var(--ease-out) both; }
+    .tab-pane.active .stack > *:nth-child(2) { animation-delay: 40ms; }
+    .tab-pane.active .stack > *:nth-child(3) { animation-delay: 80ms; }
+    .tab-pane.active .stack > *:nth-child(4) { animation-delay: 120ms; }
+    .tab-pane.active .stack > *:nth-child(5) { animation-delay: 160ms; }
+    .tab-pane.active .stack > *:nth-child(n+6) { animation-delay: 200ms; }
+    @keyframes tabEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     .empty { text-align: center; padding: 22px 12px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
@@ -1421,6 +1428,24 @@
       const parts = String(iso).split('-');
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return `${Number(parts[2])} ${months[Number(parts[1]) - 1] || ''}`;
+    };
+    const getTimeGreeting = () => {
+      const h = new Date(Date.now() + 8 * 60 * 60 * 1000).getUTCHours();
+      if (h < 12) return 'Good morning';
+      if (h < 18) return 'Good afternoon';
+      return 'Good evening';
+    };
+    const getWeeklyStreak = (today) => {
+      const weeks = new Set((appData.runs || []).map((r) => (r && r.date ? mondayOfIso(r.date) : '')).filter(Boolean));
+      if (!weeks.size) return 0;
+      let cursor = mondayOfIso(today || appData.today_local || todayIso());
+      if (!weeks.has(cursor)) cursor = addDaysIso(cursor, -7);
+      let streak = 0;
+      while (weeks.has(cursor)) {
+        streak += 1;
+        cursor = addDaysIso(cursor, -7);
+      }
+      return streak;
     };
     const latestRecoveryMetric = (list, key) => {
       for (const row of list || []) {
@@ -1891,7 +1916,7 @@
         return `
           <div class="day-preview">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-              <strong style="font-size:13px">${DAY_LABELS[idx]} (${selectedDay.date})${selectedDay.planDay ? ` · ${esc(selectedDay.planDay.title)}` : ''}</strong>
+              <strong style="font-size:13px">${DAY_LABELS[idx]}, ${fmtShortDate(selectedDay.date)}${selectedDay.planDay ? ` · ${esc(selectedDay.planDay.title)}` : ''}</strong>
               ${selectedDay.inPlan
                 ? typeBadge(selectedDay.planDay)
                 : `<span class="pill ${selectedDay.done ? 'ok' : 'baseline'}">${selectedDay.done ? `${selectedDay.totalKm.toFixed(1)} km logged` : 'Baseline'}</span>`}
@@ -1912,7 +1937,7 @@
       return `
         <div class="day-preview">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-            <strong style="font-size:13px">${DAY_LABELS[idx]} (${selectedDay.date}) · ${esc(selectedDay.planDay.title)}</strong>
+            <strong style="font-size:13px">${DAY_LABELS[idx]}, ${fmtShortDate(selectedDay.date)} · ${esc(selectedDay.planDay.title)}</strong>
             ${selectedDay.preStart ? '<span class="pill baseline">Baseline</span>' : typeBadge(selectedDay.planDay)}
           </div>
           <div style="font-size:12px;color:var(--text-2)">
@@ -1935,7 +1960,10 @@
       const todayInfo = getDayInfo(phaseId, wkIdx, todayDayIdx, runMap);
       const todayRuns = runMap.get(today) || [];
       const loggedTodayKm = todayRuns.reduce((s, r) => s + Number(r.distance_km || 0), 0);
-      const todayLabel = `${DAY_LABELS[todayDayIdx]} · ${today}`;
+      const todayLabel = `${DAY_LABELS[todayDayIdx]}, ${fmtShortDate(today)}`;
+      const greetingText = `${getTimeGreeting()}${state.athleteName ? `, ${esc(state.athleteName)}` : ''}`;
+      const weeklyStreak = getWeeklyStreak(today);
+      const streakPillHtml = weeklyStreak > 0 ? `<span class="pill ok mono">🔥 ${weeklyStreak}w streak</span>` : '';
 
       // Tomorrow's menu (or first scheduled session if pre-start)
       const tomorrowIso = addDaysIso(today, 1);
@@ -1991,7 +2019,7 @@
 
       const firstPlanRun = weekDays.find((d) => !d.preStart && d.planDay.km > 0) || weekDays[5];
       const nextStripHtml = isPreStartToday
-        ? `<div class="next-strip"><span><strong>Starts ${firstPlanRun.date}:</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
+        ? `<div class="next-strip"><span><strong>Starts ${fmtShortDate(firstPlanRun.date)}:</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
         : `<div class="next-strip"><span><strong>Tomorrow (${DAY_LABELS[nextDayIdx]}):</strong> ${esc(tomorrowInfo.planDay.title)}</span><span class="mono">${tomorrowInfo.planDay.km > 0 ? `${tomorrowInfo.planDay.km} km · ${esc(tomorrowInfo.planDay.pace)}` : 'Rest Day'}</span></div>`;
 
       // Current calendar week (Mon-Sun) for Baseline pre-start view
@@ -2029,7 +2057,7 @@
         <div class="hero-card hero-dark">
           <div class="hero-top">
             <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-              <span class="pill accent">Today · ${todayLabel}</span>
+              <span class="pill accent">${greetingText} · ${todayLabel}</span>
               ${!isPreStartToday ? `<span class="pill">W${weekObj.week}/${plan.weeks} · ${plan.shortName}</span>` : ''}
             </div>
             ${menuBadge}
@@ -2069,7 +2097,10 @@
                 <div class="card-title" style="margin-bottom:4px">This Week · Baseline</div>
                 <div class="week-big mono">${calWeekKm.toFixed(1)} <span>km · ${calWeekRuns} run${calWeekRuns === 1 ? '' : 's'}</span></div>
               </div>
-              <span class="pill baseline mono">${baseStats.count} total</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                ${streakPillHtml}
+                <span class="pill baseline mono">${baseStats.count} total</span>
+              </div>
             </div>
             <div class="progress-track"><div class="progress-fill week-bar" data-target-w="${calWeekBarPct}%" style="width:${calWeekBarPct}%;background:linear-gradient(90deg,var(--baseline),#818cf8)"></div></div>
             <div class="week-days">
@@ -2093,7 +2124,10 @@
                 <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} · Tap a day</div>
                 <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
               </div>
-              <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                ${streakPillHtml}
+                <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
+              </div>
             </div>
             <div class="progress-track"><div class="progress-fill week-bar" data-target-w="${weekPct}%" style="width:${weekPct}%"></div></div>
             <div class="week-days">
@@ -2152,7 +2186,7 @@
                 <div>
                   <div class="run-name"><span class="run-dot" style="background:${dotColor}"></span>${esc(r.name)} ${isBaselineRun(r) ? '<span class="pill baseline">Baseline</span>' : ''}</div>
                   <div class="run-meta">
-                    <span class="mono">${r.date}</span>
+                    <span class="mono">${fmtShortDate(r.date)}</span>
                     ${r.avg_hr ? `<span class="mono">${r.avg_hr} bpm</span>` : ''}
                   </div>
                   ${rZones.length ? `<div class="run-micro-hr" aria-hidden="true">${rZones.map((z) => `<span style="width:${Math.max(3, z.pct)}%;background:${COROS_ZONE_COLORS[z.zone - 1] || COROS_ZONE_COLORS[0]}"></span>`).join('')}</div>` : ''}
@@ -2576,7 +2610,7 @@
         <div class="hero-card tone-${readyTone}">
           <div class="hero-top">
             <span class="pill ${readyTone}">${readyLabel}</span>
-            <span class="pill mono">${latestDate}</span>
+            <span class="pill mono">${latestDate && latestDate !== 'No date' ? esc(fmtShortDate(latestDate)) : 'No date'}</span>
           </div>
           <div class="hero-title" style="font-size:21px">Daily Readiness</div>
           <p class="hero-desc" style="margin-bottom:0">${esc(readyNote)}</p>
@@ -2646,7 +2680,7 @@
           </div>
           ${last7.length ? last7.map((d) => `
             <div class="plan-day" style="padding:9px 0;align-items:center">
-              <div class="mono" style="font-size:12px;font-weight:700;min-width:84px">${esc(d.date)}</div>
+              <div class="mono" style="font-size:12px;font-weight:700;min-width:60px">${esc(fmtShortDate(d.date))}</div>
               <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;font-size:12px" class="mono">
                 <span title="Sleep">💤 ${fmtSleep(d.sleep_min)}</span>
                 <span title="Resting HR">❤️ ${d.rhr ? `${d.rhr}` : '—'}</span>
@@ -2788,7 +2822,7 @@
               ${isBaselineRun(r) ? '<span class="pill baseline">Baseline (Pre-2027)</span>' : ''}
             </div>
             <h2 style="font-size:19px;font-weight:800;letter-spacing:-0.02em;line-height:1.2">${esc(r.name)}</h2>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">${esc(r.date)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">${esc(fmtShortDate(r.date))}</div>
           </div>
           <button type="button" class="btn icon modal-close" onclick="closeRunModal()" aria-label="Close">✕</button>
         </div>
