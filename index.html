@@ -17,41 +17,41 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f3f5f8;
+      --bg: #f6f7f9;
       --surface: #ffffff;
-      --surface-2: #eef2f6;
+      --surface-2: #f1f4f8;
       --text: #0f172a;
-      --text-2: #334155;
+      --text-2: #475569;
       --muted: #64748b;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 28px -16px rgba(15, 23, 42, 0.12);
-      --shadow-lg: 0 24px 60px -20px rgba(15, 23, 42, 0.28);
+      --border: rgba(15, 23, 42, 0.06);
+      --border-strong: rgba(15, 23, 42, 0.12);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 60px -20px rgba(15, 23, 42, 0.24);
 
       --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-soft: rgba(16, 185, 129, 0.11);
       --accent-ink: #047857;
       --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.12);
+      --ok-soft: rgba(16, 185, 129, 0.11);
       --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.14);
+      --warn-soft: rgba(245, 158, 11, 0.13);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.12);
+      --danger-soft: rgba(239, 68, 68, 0.11);
       --base: #059669;
-      --base-soft: rgba(16, 185, 129, 0.12);
+      --base-soft: rgba(16, 185, 129, 0.11);
       --recovery: #0891b2;
-      --recovery-soft: rgba(6, 182, 212, 0.13);
+      --recovery-soft: rgba(6, 182, 212, 0.12);
       --interval: #e11d48;
-      --interval-soft: rgba(244, 63, 94, 0.12);
+      --interval-soft: rgba(244, 63, 94, 0.11);
       --tempo: #d97706;
-      --tempo-soft: rgba(245, 158, 11, 0.14);
+      --tempo-soft: rgba(245, 158, 11, 0.13);
       --long: #2563eb;
-      --long-soft: rgba(59, 130, 246, 0.12);
+      --long-soft: rgba(59, 130, 246, 0.11);
       --baseline: #6366f1;
-      --baseline-soft: rgba(99, 102, 241, 0.12);
+      --baseline-soft: rgba(99, 102, 241, 0.11);
 
-      --radius: 18px;
-      --radius-sm: 11px;
+      --radius: 20px;
+      --radius-sm: 12px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -59,29 +59,29 @@
     }
 
     [data-theme="dark"] {
-      --bg: #0b0e14;
-      --surface: #131822;
-      --surface-2: #1b2230;
-      --text: #f1f5f9;
+      --bg: #0a0d12;
+      --surface: #121720;
+      --surface-2: #1a212e;
+      --text: #f8fafc;
       --text-2: #cbd5e1;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+      --muted: #8b9bb0;
+      --border: rgba(255, 255, 255, 0.06);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 12px 28px -14px rgba(0, 0, 0, 0.5);
       --shadow-lg: 0 28px 64px -20px rgba(0, 0, 0, 0.78);
       --accent-ink: #6ee7b7;
       --base: #34d399;
-      --base-soft: rgba(16, 185, 129, 0.16);
+      --base-soft: rgba(16, 185, 129, 0.15);
       --recovery: #22d3ee;
-      --recovery-soft: rgba(6, 182, 212, 0.16);
+      --recovery-soft: rgba(6, 182, 212, 0.15);
       --interval: #fb7185;
-      --interval-soft: rgba(244, 63, 94, 0.16);
+      --interval-soft: rgba(244, 63, 94, 0.15);
       --tempo: #fbbf24;
-      --tempo-soft: rgba(245, 158, 11, 0.16);
+      --tempo-soft: rgba(245, 158, 11, 0.15);
       --long: #60a5fa;
-      --long-soft: rgba(59, 130, 246, 0.16);
+      --long-soft: rgba(59, 130, 246, 0.15);
       --baseline: #a5b4fc;
-      --baseline-soft: rgba(129, 140, 248, 0.16);
+      --baseline-soft: rgba(129, 140, 248, 0.15);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -109,13 +109,13 @@
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
     .app-shell {
-      max-width: 720px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 0 14px calc(var(--nav-h) + 42px + env(safe-area-inset-bottom));
+      padding: 0 16px calc(var(--nav-h) + 46px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 720px) {
-      .app-shell { padding: 10px 22px 64px; }
+      .app-shell { padding: 12px 24px 68px; }
     }
 
     /* Header */
@@ -126,40 +126,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin: 0 -14px 14px;
-      padding: max(12px, env(safe-area-inset-top)) 14px 11px;
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      gap: 12px;
+      margin: 0 -16px 16px;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid transparent;
       transition: border-color 0.2s var(--ease-out), background-color 0.25s var(--ease-out), box-shadow 0.2s var(--ease-out);
     }
     .topbar.scrolled {
       border-bottom-color: var(--border);
-      box-shadow: 0 6px 20px -14px rgba(15, 23, 42, 0.24);
+      box-shadow: 0 4px 18px -12px rgba(15, 23, 42, 0.16);
     }
     @media (min-width: 720px) {
-      .topbar { margin: 0 -22px 16px; padding: 14px 22px 12px; }
+      .topbar { margin: 0 -24px 18px; padding: 14px 24px 12px; }
     }
 
     .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
     .brand-mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       overflow: hidden;
       flex-shrink: 0;
       border: 1px solid var(--border-strong);
       background: #0f172a;
-      box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 12px -4px rgba(16, 185, 129, 0.28);
       transition: transform 0.2s var(--ease-out);
     }
     .brand-mark:hover { transform: scale(1.04); }
     .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-text { min-width: 0; }
     .brand-text h1 {
-      font-size: clamp(15px, 4vw, 17px);
+      font-size: clamp(15px, 4vw, 16px);
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.15;
@@ -168,7 +168,7 @@
       text-overflow: ellipsis;
     }
     .brand-text .sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       font-weight: 500;
       white-space: nowrap;
@@ -176,20 +176,30 @@
       text-overflow: ellipsis;
     }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-actions .btn.icon {
+      border-color: transparent;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+    .top-actions .btn.icon:hover { background: var(--surface-2); }
     #sync-btn { position: relative; }
     .sync-dot {
       position: absolute;
       top: 5px;
       right: 5px;
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--ok);
-      box-shadow: 0 0 0 2px var(--surface), 0 0 8px var(--ok);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 7px var(--ok);
       transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
     }
     .sync-dot.demo { background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
-    .sync-dot.err { background: var(--danger); box-shadow: 0 0 0 2px var(--surface), 0 0 8px var(--danger); }
+    .sync-dot.err { background: var(--danger); box-shadow: 0 0 0 2px var(--surface), 0 0 7px var(--danger); }
     @media (max-width: 520px) {
       #sync-badge { display: none; }
     }
@@ -197,12 +207,12 @@
     /* Navigation */
     .desktop-nav {
       display: none;
-      gap: 5px;
+      gap: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 5px;
-      border-radius: 15px;
-      margin-bottom: 18px;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow);
     }
 
@@ -235,18 +245,18 @@
 
     .bottom-nav {
       position: fixed;
-      left: 14px;
-      right: 14px;
+      left: 16px;
+      right: 16px;
       bottom: max(12px, env(safe-area-inset-bottom));
-      max-width: 520px;
+      max-width: 480px;
       margin: 0 auto;
-      background: color-mix(in srgb, var(--surface) 84%, transparent);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 6px;
-      box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(15, 23, 42, 0.08);
+      border-radius: 24px;
+      padding: 5px;
+      box-shadow: 0 14px 34px -12px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.06);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
@@ -258,7 +268,7 @@
       gap: 3px;
       padding: 7px 4px;
       font-size: 11px;
-      border-radius: 16px;
+      border-radius: 18px;
     }
 
     .bottom-nav svg, .desktop-nav svg { width: 17px; height: 17px; transition: transform 0.2s var(--ease-out); }
@@ -275,21 +285,21 @@
       font-weight: 700;
       background: var(--surface-2);
       color: var(--text-2);
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       white-space: nowrap;
       transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
     }
 
-    .pill.accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
-    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
-    .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
-    .pill.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
-    .pill.base { background: var(--base-soft); color: var(--base); border-color: transparent; }
-    .pill.recovery { background: var(--recovery-soft); color: var(--recovery); border-color: transparent; }
-    .pill.interval { background: var(--interval-soft); color: var(--interval); border-color: transparent; }
-    .pill.tempo { background: var(--tempo-soft); color: var(--tempo); border-color: transparent; }
-    .pill.long { background: var(--long-soft); color: var(--long); border-color: transparent; }
-    .pill.baseline { background: var(--baseline-soft); color: var(--baseline); border-color: transparent; }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-ink); }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .pill.base { background: var(--base-soft); color: var(--base); }
+    .pill.recovery { background: var(--recovery-soft); color: var(--recovery); }
+    .pill.interval { background: var(--interval-soft); color: var(--interval); }
+    .pill.tempo { background: var(--tempo-soft); color: var(--tempo); }
+    .pill.long { background: var(--long-soft); color: var(--long); }
+    .pill.baseline { background: var(--baseline-soft); color: var(--baseline); }
     .pill.race { background: rgba(234, 179, 8, 0.16); color: #b45309; border-color: rgba(234, 179, 8, 0.35); }
     [data-theme="dark"] .pill.race { background: rgba(250, 204, 21, 0.18); color: #fde047; border-color: rgba(250, 204, 21, 0.34); }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
@@ -302,7 +312,7 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       display: inline-flex;
@@ -323,16 +333,16 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* Layout & Cards */
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 13px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow);
       transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
     }
@@ -342,7 +352,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .card-title {
@@ -350,15 +360,15 @@
       font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
     /* Hero Workout Card */
     .hero-card {
       background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 8%, var(--surface)) 0%, var(--surface) 60%);
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
-      border-radius: 22px;
-      padding: 20px;
+      border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+      border-radius: 24px;
+      padding: 22px;
       box-shadow: var(--shadow);
       transition: background 0.28s var(--ease-out), border-color 0.28s var(--ease-out);
     }
@@ -368,71 +378,93 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: -0.01em;
+    }
 
-    .hero-title { font-size: clamp(20px, 5.2vw, 24px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.18; margin-bottom: 6px; }
-    .hero-desc { color: var(--text-2); font-size: 13px; margin-bottom: 16px; max-width: 56ch; }
+    .hero-title { font-size: clamp(21px, 5.4vw, 26px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 6px; }
+    .hero-desc { color: var(--text-2); font-size: 13px; line-height: 1.55; margin-bottom: 18px; max-width: 54ch; }
 
     .hero-metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 13px 14px;
-      border-radius: 14px;
+      gap: 0;
+      padding: 14px 4px;
+      border-radius: 16px;
       background: color-mix(in srgb, var(--surface-2) 72%, transparent);
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 0;
     }
+    .hero-metrics > div { padding: 0 12px; }
+    .hero-metrics > div + div { border-left: 1px solid var(--border); }
 
-    .metric-label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-val { font-size: clamp(14px, 3.6vw, 18px); font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; white-space: nowrap; }
-    .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .metric-label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-val { font-size: clamp(15px, 3.8vw, 18px); font-weight: 700; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; }
+    .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
     .hero-card.hero-dark {
-      background: linear-gradient(145deg, #0f172a 0%, #111f2b 58%, #0a2e28 100%);
-      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(150deg, #0d1522 0%, #101e2b 58%, #0a2924 100%);
+      border-color: rgba(16, 185, 129, 0.24);
       color: #f8fafc;
-      box-shadow: 0 18px 40px -22px rgba(16, 185, 129, 0.42), 0 8px 22px -12px rgba(2, 6, 23, 0.42);
+      box-shadow: 0 20px 44px -24px rgba(16, 185, 129, 0.35), 0 10px 24px -14px rgba(2, 6, 23, 0.4);
     }
     .hero-dark .hero-title { color: #f8fafc; }
-    .hero-dark .hero-desc { color: #cbd5e1; }
-    .hero-dark .metric-label { color: #94a3b8; }
+    .hero-dark .hero-desc { color: #94a3b8; }
+    .hero-dark .metric-label { color: #7c8fa6; }
     .hero-dark .metric-val { color: #f8fafc; }
     .hero-dark .hero-metrics {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.08);
     }
-    .hero-dark .pill { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border-color: rgba(255, 255, 255, 0.12); }
-    .hero-dark .pill.accent { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: transparent; }
-    .hero-dark .pill.baseline { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; border-color: transparent; }
-    .hero-dark .pill.ok { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: transparent; }
-    .hero-dark .pill.warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: transparent; }
-    .hero-dark .pill.base { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: transparent; }
-    .hero-dark .pill.recovery { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border-color: transparent; }
-    .hero-dark .pill.interval { background: rgba(244, 63, 94, 0.24); color: #fda4af; border-color: transparent; }
-    .hero-dark .pill.tempo { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: transparent; }
-    .hero-dark .pill.long { background: rgba(59, 130, 246, 0.24); color: #93c5fd; border-color: transparent; }
-    .hero-dark .btn { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.16); color: #f8fafc; }
-    .hero-dark .btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .hero-dark .hero-metrics > div + div { border-left-color: rgba(255, 255, 255, 0.08); }
+    .hero-dark .pill { background: rgba(255, 255, 255, 0.09); color: #e2e8f0; border-color: transparent; }
+    .hero-dark .pill.accent { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .hero-dark .pill.baseline { background: rgba(129, 140, 248, 0.2); color: #c7d2fe; }
+    .hero-dark .pill.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .hero-dark .pill.warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .hero-dark .pill.base { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .hero-dark .pill.recovery { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
+    .hero-dark .pill.interval { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+    .hero-dark .pill.tempo { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .hero-dark .pill.long { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .hero-dark .btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #f8fafc; }
+    .hero-dark .btn:hover { background: rgba(255, 255, 255, 0.14); }
     .hero-dark .btn.primary { background: var(--accent); border-color: var(--accent); color: #052e16; font-weight: 700; }
     .hero-dark .btn.ghost { background: transparent; border-color: transparent; color: #cbd5e1; }
-    .hero-dark .btn.ghost:hover { background: rgba(255, 255, 255, 0.09); color: #f8fafc; }
-    .hero-dark .next-strip { border-top-color: rgba(255, 255, 255, 0.12); color: #cbd5e1; }
+    .hero-dark .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); color: #f8fafc; }
+    .hero-dark .next-strip { border-top-color: rgba(255, 255, 255, 0.1); color: #94a3b8; }
     .hero-dark .next-strip strong { color: #f8fafc; }
+    .hero-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #6ee7b7;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+      transition: opacity 0.16s ease;
+    }
+    .hero-link:hover { opacity: 0.8; }
 
     .hero-card.tone-ok {
-      background: linear-gradient(150deg, color-mix(in srgb, var(--ok) 15%, var(--surface)) 0%, var(--surface) 68%);
-      border-color: color-mix(in srgb, var(--ok) 34%, var(--border));
+      background: linear-gradient(150deg, color-mix(in srgb, var(--ok) 13%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--ok) 30%, var(--border));
     }
     .hero-card.tone-warn {
-      background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 16%, var(--surface)) 0%, var(--surface) 68%);
-      border-color: color-mix(in srgb, var(--warn) 36%, var(--border));
+      background: linear-gradient(150deg, color-mix(in srgb, var(--warn) 14%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--warn) 32%, var(--border));
     }
     .hero-card.tone-accent {
-      background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 68%);
-      border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+      background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 11%, var(--surface)) 0%, var(--surface) 68%);
+      border-color: color-mix(in srgb, var(--accent) 26%, var(--border));
     }
 
     .banner {
@@ -569,16 +601,32 @@
     }
 
     /* Recovery tiles */
+    .rec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 6px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease-out), transform 0.16s var(--ease-out), background-color 0.25s var(--ease-out);
+    }
+    .rec-strip:hover { border-color: var(--border-strong); }
+    .rec-strip:active { transform: scale(0.99); }
+    .rec-strip-item { padding: 0 12px; min-width: 0; }
+    .rec-strip-item + .rec-strip-item { border-left: 1px solid var(--border); }
+    .rec-strip-item .val { font-size: clamp(16px, 4.2vw, 19px); font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; }
+    .rec-strip-item .hint { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .rec-tile {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 13px;
+      padding: 15px;
       box-shadow: var(--shadow);
       transition: transform 0.18s var(--ease-out), border-color 0.2s var(--ease-out), background-color 0.25s var(--ease-out);
     }
-    .rec-glance:hover .rec-tile { border-color: var(--border-strong); }
-    .rec-glance:active .rec-tile { transform: scale(0.98); }
     .rec-tile .val { font-size: clamp(17px, 4.4vw, 20px); font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; }
     .rec-tile .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
@@ -2018,9 +2066,20 @@
             : typeBadge(todayInfo.planDay);
 
       const firstPlanRun = weekDays.find((d) => !d.preStart && d.planDay.km > 0) || weekDays[5];
-      const nextStripHtml = isPreStartToday
-        ? `<div class="next-strip"><span><strong>Starts ${fmtShortDate(firstPlanRun.date)}:</strong> ${esc(firstPlanRun.planDay.title)}</span><span class="mono">${firstPlanRun.planDay.km} km · ${esc(firstPlanRun.planDay.pace)}</span></div>`
-        : `<div class="next-strip"><span><strong>Tomorrow (${DAY_LABELS[nextDayIdx]}):</strong> ${esc(tomorrowInfo.planDay.title)}</span><span class="mono">${tomorrowInfo.planDay.km > 0 ? `${tomorrowInfo.planDay.km} km · ${esc(tomorrowInfo.planDay.pace)}` : 'Rest Day'}</span></div>`;
+      const nextLabelHtml = isPreStartToday
+        ? `<span><strong>Starts ${fmtShortDate(firstPlanRun.date)}:</strong> ${esc(firstPlanRun.planDay.title)} · ${firstPlanRun.planDay.km} km</span>`
+        : `<span><strong>Tomorrow:</strong> ${esc(tomorrowInfo.planDay.title)}${tomorrowInfo.planDay.km > 0 ? ` · ${tomorrowInfo.planDay.km} km` : ''}</span>`;
+      const nextStripHtml = `
+        <div class="next-strip">
+          ${nextLabelHtml}
+          <div style="display:flex;align-items:center;gap:12px">
+            ${!isPreStartToday && canEdit() && todayInfo.planDay.km > 0 && !todayInfo.done ? `
+              <button class="hero-link" style="color:#94a3b8" onclick="toggleDayStatus('${today}', '${todayInfo.skipped ? '' : 'skipped'}')">${todayInfo.skipped ? 'Restore' : 'Skip'}</button>
+            ` : ''}
+            <button class="hero-link" onclick="switchTab('schedule')">Schedule →</button>
+          </div>
+        </div>
+      `;
 
       // Current calendar week (Mon-Sun) for Baseline pre-start view
       const calMon = mondayOfIso(today);
@@ -2056,10 +2115,7 @@
         <!-- Today's Menu -->
         <div class="hero-card hero-dark">
           <div class="hero-top">
-            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-              <span class="pill accent">${greetingText} · ${todayLabel}</span>
-              ${!isPreStartToday ? `<span class="pill">W${weekObj.week}/${plan.weeks} · ${plan.shortName}</span>` : ''}
-            </div>
+            <div class="hero-kicker">${greetingText} · ${todayLabel}${!isPreStartToday ? ` · W${weekObj.week}/${plan.weeks}` : ''}</div>
             ${menuBadge}
           </div>
           <div class="hero-title">${esc(menuTitle)}</div>
@@ -2070,21 +2126,13 @@
               <div class="metric-val mono">${menuDist}</div>
             </div>
             <div>
-              <div class="metric-label">Target Pace</div>
+              <div class="metric-label">Pace</div>
               <div class="metric-val mono">${esc(menuPace)}</div>
             </div>
             <div>
-              <div class="metric-label">Logged Today</div>
+              <div class="metric-label">Logged</div>
               <div class="metric-val mono">${loggedTodayKm > 0 ? `${loggedTodayKm.toFixed(1)} km` : '—'}</div>
             </div>
-          </div>
-          <div class="hero-actions">
-            ${!isPreStartToday && canEdit() && todayInfo.planDay.km > 0 && !todayInfo.done ? `
-              <button class="btn ghost" onclick="toggleDayStatus('${today}', '${todayInfo.skipped ? '' : 'skipped'}')">
-                ${todayInfo.skipped ? 'Restore' : 'Skip Today'}
-              </button>
-            ` : ''}
-            <button class="btn ghost" style="margin-left:auto" onclick="switchTab('schedule')">Full Schedule →</button>
           </div>
           ${nextStripHtml}
         </div>
@@ -2147,18 +2195,18 @@
         `}
 
         <!-- Recovery Glance -->
-        <div class="grid-3 rec-glance" style="cursor:pointer" onclick="switchTab('recovery')" title="Open Recovery tab">
-          <div class="rec-tile">
+        <div class="rec-strip" onclick="switchTab('recovery')" title="Open Recovery tab">
+          <div class="rec-strip-item">
             <div class="metric-label">Sleep</div>
             <div class="val mono">${fmtSleep(latestSleep.val)}</div>
             <div class="hint">${latestSleep.row?.sleep_score ? `Score ${latestSleep.row.sleep_score}` : latestSleep.date && latestSleep.date !== today ? fmtShortDate(latestSleep.date) : 'Recovery →'}</div>
           </div>
-          <div class="rec-tile">
+          <div class="rec-strip-item">
             <div class="metric-label">Resting HR</div>
             <div class="val mono">${latestRhr.val ? `${latestRhr.val} bpm` : '—'}</div>
             <div class="hint">${latestRhr.date && latestRhr.date !== today ? fmtShortDate(latestRhr.date) : 'Morning'}</div>
           </div>
-          <div class="rec-tile">
+          <div class="rec-strip-item">
             <div class="metric-label">HRV</div>
             <div class="val mono">${latestHrv.val ? `${latestHrv.val} ms` : '—'}</div>
             <div class="hint">${latestHrv.date && latestHrv.date !== today ? fmtShortDate(latestHrv.date) : latestHrv.val >= 60 ? 'Ready' : latestHrv.val ? 'Easy day' : 'Overnight'}</div>
@@ -2184,7 +2232,7 @@
               return `
               <div class="run-row" onclick="openRunModal('${esc(r.id)}')">
                 <div>
-                  <div class="run-name"><span class="run-dot" style="background:${dotColor}"></span>${esc(r.name)} ${isBaselineRun(r) ? '<span class="pill baseline">Baseline</span>' : ''}</div>
+                  <div class="run-name"><span class="run-dot" style="background:${dotColor}" title="${isBaselineRun(r) ? 'Baseline run' : 'Plan run'}"></span>${esc(r.name)}</div>
                   <div class="run-meta">
                     <span class="mono">${fmtShortDate(r.date)}</span>
                     ${r.avg_hr ? `<span class="mono">${r.avg_hr} bpm</span>` : ''}
@@ -2277,41 +2325,31 @@
       const baseWeekRunCount = baseWeekDays.reduce((s, d) => s + d.dayRuns.length, 0);
       const baseOpen = expandedWeek === 'baseline';
 
-      const fmtShortDate = (iso) => {
-        const parts = iso.split('-');
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return `${Number(parts[2])} ${months[Number(parts[1]) - 1] || ''}`;
-      };
-
       $('#schedule-content').innerHTML = `
         <div class="seg">
           <button class="${viewPhase === '10k' ? 'active' : ''}" onclick="setPlanView('10k')">
-            Phase 1 · Sub 45 10K (8w)
+            10K · Sub 45 (8w)
           </button>
           <button class="${viewPhase === 'hm' ? 'active' : ''}" onclick="setPlanView('hm')">
-            Phase 2 · Sub 1:40 HM (12w)
+            HM · Sub 1:40 (12w)
           </button>
         </div>
 
         <div class="card">
-          <div class="card-header" style="margin-bottom:6px">
+          <div class="card-header" style="margin-bottom:4px;align-items:flex-start">
             <div>
-              <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em">${plan.name}</div>
-              <div style="font-size:13px;color:var(--muted);margin-top:2px">${esc(plan.description)}</div>
+              <div style="font-size:19px;font-weight:800;letter-spacing:-0.025em">${plan.name}</div>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:3px" class="mono">
+                Starts ${fmtShortDate(phaseStart)} · ${plan.weeks}w · ${Math.round(phaseTotalKm)} km · Goal ${plan.targetPace}
+              </div>
             </div>
-            <span class="pill accent mono">Goal ${plan.targetPace}</span>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
-            <span class="pill mono">Starts ${phaseStart}</span>
-            <span class="pill mono">${plan.weeks} weeks · ${Math.round(phaseTotalKm)} km total</span>
-            ${viewPhase === '10k' ? `<span class="pill baseline mono">Baseline ${baseStats.count} runs · ${baseStats.km} km</span>` : ''}
-            ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" style="margin-left:auto" onclick="setActivePhase('${viewPhase}')">Set as Active Plan</button>` : `<span class="pill ok" style="margin-left:auto">Active Plan</span>`}
+            ${viewPhase !== state.activePhase && canEdit() ? `<button class="btn primary sm" onclick="setActivePhase('${viewPhase}')">Set Active</button>` : `<span class="pill ok">Active</span>`}
           </div>
           <div class="type-legend">
-            <span><i class="run-dot" style="background:var(--base)"></i>Base Run</span>
+            <span><i class="run-dot" style="background:var(--base)"></i>Base</span>
             <span><i class="run-dot" style="background:var(--interval)"></i>Speedwork</span>
-            <span><i class="run-dot" style="background:var(--long)"></i>Long Aerobic</span>
-            <span><i class="run-dot" style="background:var(--recovery)"></i>Recovery Run</span>
+            <span><i class="run-dot" style="background:var(--long)"></i>Long</span>
+            <span><i class="run-dot" style="background:var(--recovery)"></i>Recovery</span>
           </div>
         </div>
 
