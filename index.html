@@ -2130,12 +2130,11 @@
             return true;
           })
         : runs;
-      const recentRuns = filteredRuns.slice(0, showAllRecentRuns ? 15 : 4);
+      const recentRuns = filteredRuns.slice(0, showAllRecentRuns ? 15 : 3);
       const baseStats = getBaselineStats();
 
       // Active shoe mileage totals (hide retired shoes)
       const activeShoes = (state.shoes || []).filter((s) => !s.retired);
-      const retiredCount = (state.shoes || []).length - activeShoes.length;
       const shoeTotals = activeShoes.map((s) => {
         const tagged = runs
           .filter((r) => state.runShoes[r.id] === s.id)
@@ -2149,36 +2148,17 @@
       const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
       const isPreStartToday = phaseId === '10k' && daysUntilStart > 0;
 
-      // Race Day countdown strip (auto-hides after race day)
+      // Update topbar subtitle with clean race countdown (no extra card)
       const raceDayDate = getDayInfo(phaseId, plan.weeks - 1, 5, runMap).date;
       const daysToRace = diffDays(today, raceDayDate);
-      const raceStripHtml = daysToRace >= 0 ? `
-        <div class="race-strip" onclick="switchTab('schedule')" title="View training plan">
-          <div class="race-strip-left">
-            <span>🏁</span>
-            <span>${daysToRace === 0 ? `Race Day! ${plan.shortName}` : `${daysToRace}d to ${plan.shortName}`}</span>
-          </div>
-          <span class="race-strip-right mono">${fmtShortDate(raceDayDate)} · ${plan.targetPace}</span>
-        </div>
-      ` : '';
-
-      // 4-week volume mini-bars inside This Week card
-      const vol4 = getLast4WeeksVolume(today);
-      const volMax = Math.max(10, ...vol4.map((v) => v.km));
-      const volMiniHtml = vol4.some((v) => v.km > 0) ? `
-        <div class="vol-mini" aria-label="Last 4 weeks volume">
-          ${vol4.map((v) => {
-            const h = v.km > 0 ? Math.max(16, Math.round((v.km / volMax) * 100)) : 12;
-            return `
-              <div class="vol-col ${v.isNow ? 'now' : ''}">
-                <span class="vol-km mono">${v.km > 0 ? `${Math.round(v.km)}k` : '0'}</span>
-                <div class="vol-bar-track"><div class="vol-bar" style="height:${h}%"></div></div>
-                <span class="vol-lbl">${v.label}</span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      ` : '';
+      const subEl = $('#app-subtitle');
+      if (subEl) {
+        subEl.textContent = daysToRace > 0
+          ? `${plan.shortName} · ${daysToRace}d to Race Day`
+          : daysToRace === 0
+            ? `${plan.shortName} · Race Day!`
+            : 'Sub 45 10K → Sub 1:40 HM';
+      }
 
       // Adaptive workout glow for Today's Menu hero card
       const todayStyle = getWorkoutStyle(todayInfo.planDay);
@@ -2193,16 +2173,16 @@
       const heroGlow = isPreStartToday ? '#6366f1' : (HERO_GLOW_MAP[todayStyle.cls] || '#64748b');
 
       // Active menu for Today's Menu card
-      const menuTitle = isPreStartToday ? 'Baseline Easy Run (Optional)' : todayInfo.planDay.title;
+      const menuTitle = isPreStartToday ? 'Baseline Easy Run' : todayInfo.planDay.title;
       const menuNote = isPreStartToday
-        ? `Any run before 1 Jan 2027 counts as Baseline (${daysUntilStart}d to plan start). Keep it easy or rest.`
+        ? `Optional easy run or rest · Plan starts in ${daysUntilStart}d.`
         : todayInfo.planDay.note;
       const menuDist = isPreStartToday ? 'Easy' : (todayInfo.planDay.km > 0 ? `${todayInfo.planDay.km} km` : 'Rest');
       const menuPace = isPreStartToday ? '5:50–6:10' : todayInfo.planDay.pace;
       const menuBadge = isPreStartToday
-        ? `<span class="pill baseline mono">Baseline · ${daysUntilStart}d left</span>`
+        ? `<span class="pill baseline mono">Baseline</span>`
         : todayInfo.done
-          ? '<span class="pill ok">✓ Completed</span>'
+          ? '<span class="pill ok">✓ Done</span>'
           : todayInfo.skipped
             ? '<span class="pill warn">Skipped</span>'
             : typeBadge(todayInfo.planDay);
@@ -2254,8 +2234,6 @@
           </div>
         ` : ''}
 
-        ${raceStripHtml}
-
         <!-- Today's Menu -->
         <div class="hero-card hero-dark" style="--hero-glow:${heroGlow}">
           <div class="hero-top">
@@ -2286,13 +2264,10 @@
           <div class="card">
             <div class="week-row">
               <div>
-                <div class="card-title" style="margin-bottom:4px">This Week · Baseline</div>
+                <div class="card-title" style="margin-bottom:4px">This Week</div>
                 <div class="week-big mono">${calWeekKm.toFixed(1)} <span>km · ${calWeekRuns} run${calWeekRuns === 1 ? '' : 's'}</span></div>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-                ${streakPillHtml}
-                <span class="pill baseline mono">${baseStats.count} total</span>
-              </div>
+              ${streakPillHtml || `<span class="pill baseline mono">${baseStats.count} runs</span>`}
             </div>
             <div class="progress-track"><div class="progress-fill week-bar" data-target-w="${calWeekBarPct}%" style="width:${calWeekBarPct}%;background:linear-gradient(90deg,var(--baseline),#818cf8)"></div></div>
             <div class="week-days">
@@ -2308,17 +2283,16 @@
               }).join('')}
             </div>
             <div id="overview-day-preview">${renderOverviewDayPreviewHtml(overviewDayIdx)}</div>
-            ${volMiniHtml}
           </div>
         ` : `
           <div class="card">
             <div class="week-row">
               <div>
-                <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week} · Tap a day</div>
+                <div class="card-title" style="margin-bottom:4px">Week ${weekObj.week}</div>
                 <div class="week-big mono">${doneWeekKm.toFixed(1)} <span>/ ${targetWeekKm} km</span></div>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-                ${streakPillHtml}
+              <div style="display:flex;gap:6px;align-items:center">
+                ${weeklyStreak > 0 ? `<span class="pill ok mono">🔥 ${weeklyStreak}w</span>` : ''}
                 <span class="pill ${weekPct >= 100 ? 'ok' : 'accent'} mono">${weekPct}%</span>
               </div>
             </div>
@@ -2336,7 +2310,6 @@
               }).join('')}
             </div>
             <div id="overview-day-preview">${renderOverviewDayPreviewHtml(overviewDayIdx)}</div>
-            ${volMiniHtml}
           </div>
         `}
 
@@ -2363,7 +2336,7 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">Recent Runs</div>
-            <span class="pill mono">${showAllRecentRuns && recentRunFilter !== 'all' ? `${filteredRuns.length} matching` : `${runs.length} synced`}</span>
+            <span class="pill mono">${showAllRecentRuns && recentRunFilter !== 'all' ? `${filteredRuns.length} matching` : `${runs.length}`}</span>
           </div>
           ${showAllRecentRuns && runs.length > 0 ? `
             <div class="run-filter-bar">
@@ -2381,28 +2354,26 @@
                   : Number(r.distance_km || 0) >= 14
                     ? 'var(--long)'
                     : 'var(--accent)';
-              const rZones = getRunCorosHrZones(r).filter((z) => Number(z.pct) > 0);
               return `
               <div class="run-row" onclick="openRunModal('${esc(r.id)}')">
                 <div>
-                  <div class="run-name"><span class="run-dot" style="background:${dotColor}" title="${isBaselineRun(r) ? 'Baseline run' : 'Plan run'}"></span>${esc(r.name)}</div>
+                  <div class="run-name"><span class="run-dot" style="background:${dotColor}"></span>${esc(r.name)}</div>
                   <div class="run-meta">
                     <span class="mono">${fmtShortDate(r.date)}</span>
                     ${r.avg_hr ? `<span class="mono">${r.avg_hr} bpm</span>` : ''}
                   </div>
-                  ${rZones.length ? `<div class="run-micro-hr" aria-hidden="true">${rZones.map((z) => `<span style="width:${Math.max(3, z.pct)}%;background:${COROS_ZONE_COLORS[z.zone - 1] || COROS_ZONE_COLORS[0]}"></span>`).join('')}</div>` : ''}
                 </div>
                 <div class="run-stat">
                   <div class="run-dist mono">${Number(r.distance_km).toFixed(2)} km</div>
-                  <div class="run-pace mono">${fmtPace(r.pace_sec)}/km · ${fmtTime(r.duration_s)}</div>
+                  <div class="run-pace mono">${fmtPace(r.pace_sec)}/km</div>
                 </div>
               </div>
             `;
             }).join('') : `<div class="empty">${showAllRecentRuns && recentRunFilter !== 'all' ? 'No runs match this filter.' : 'No runs synced yet.'}</div>`}
           </div>
-          ${runs.length > 4 ? `
+          ${runs.length > 3 ? `
             <div style="margin-top:8px;text-align:center">
-              <button class="btn ghost sm" onclick="toggleRecentRuns()">${showAllRecentRuns ? 'Show less' : `Show more (${Math.min(15, runs.length)})`}</button>
+              <button class="btn ghost sm" onclick="toggleRecentRuns()">${showAllRecentRuns ? 'Show less' : `Show more`}</button>
             </div>
           ` : ''}
         </div>
@@ -2410,20 +2381,10 @@
         <!-- Shoe Rotation (Collapsible) -->
         <div class="week-card ${shoesExpanded ? 'open' : ''}" data-acc="shoes">
           <button class="week-head" onclick="toggleShoes()">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span style="font-weight:800;font-size:14px">Shoe Rotation</span>
-                <span class="pill mono">${shoeTotals.length} active</span>
-                ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
-                ${shoeTotals.length ? `<span class="shoe-wear-dots" aria-hidden="true">${shoeTotals.map((s) => {
-                  const p = Math.round((s.totalKm / (s.maxKm || 600)) * 100);
-                  const col = p >= 100 ? 'var(--danger)' : p > 85 ? 'var(--warn)' : 'var(--ok)';
-                  return `<span class="shoe-wear-dot" style="background:${col}" title="${esc(s.name)}: ${s.totalKm}/${s.maxKm} km"></span>`;
-                }).join('')}</span>` : ''}
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
-                ${totalShoeKm.toLocaleString()} km${retiredCount ? ` · ${retiredCount} retired` : ''} · Tap to <span data-acc-hint>${shoesExpanded ? 'hide' : 'view'}</span>
-              </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-weight:800;font-size:14px">Shoes</span>
+              <span style="font-size:12px;color:var(--muted)" class="mono">${shoeTotals.length} pairs · ${totalShoeKm.toLocaleString()} km</span>
+              ${overMaxShoes ? `<span class="pill warn">${overMaxShoes} over max</span>` : ''}
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -2508,14 +2469,9 @@
 
         <div class="week-card ${speedworkExpanded ? 'open' : ''}" data-acc="speedwork">
           <button class="week-head" onclick="toggleSpeedwork()">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span style="font-weight:800;font-size:14px">Speedwork · Tue & Thu</span>
-                <span class="pill interval">${plan.shortName}</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px">
-                5d/6d alternating, Mon–Sat (Sun rest) · Tap to <span data-acc-hint>${speedworkExpanded ? 'hide' : 'view all weeks'}</span>
-              </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-weight:800;font-size:14px">Speedwork</span>
+              <span style="font-size:12px;color:var(--muted)">Tue & Thu · ${plan.weeks} weeks</span>
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
@@ -2834,14 +2790,11 @@
         <!-- COROS Heart Rate Zones (Collapsible) -->
         <div class="week-card ${hrZonesExpanded ? 'open' : ''}" data-acc="hrzones">
           <button class="week-head" onclick="toggleHrZones()">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span style="font-weight:800;font-size:14px">COROS Heart Rate Zones</span>
-                <span class="pill ${corosHr.synced ? 'ok' : 'accent'} mono">${corosHr.synced ? 'Synced' : `Max ${corosHr.maxHr}`}</span>
-              </div>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px" class="mono">
-                ${corosHr.zones[1] ? `Z2 ${corosHr.zones[1].range.replace(' bpm', '')}` : ''}${corosHr.zones[3] ? ` · Z4 ${corosHr.zones[3].range.replace(' bpm', '')}` : ''} · Tap to <span data-acc-hint>${hrZonesExpanded ? 'hide' : 'view all'}</span>
-              </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-weight:800;font-size:14px">HR Zones</span>
+              <span style="font-size:12px;color:var(--muted)" class="mono">
+                ${corosHr.zones[1] ? `Z2 ${corosHr.zones[1].range.replace(' bpm', '')}` : ''}${corosHr.zones[3] ? ` · Z4 ${corosHr.zones[3].range.replace(' bpm', '')}` : ''}
+              </span>
             </div>
             <svg class="week-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </button>
