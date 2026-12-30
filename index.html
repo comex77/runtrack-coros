@@ -409,10 +409,85 @@
     .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
     .hero-card.hero-dark {
-      background: linear-gradient(150deg, #0d1522 0%, #101e2b 58%, #0a2924 100%);
-      border-color: rgba(16, 185, 129, 0.24);
+      --hero-glow: #10b981;
+      background:
+        radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--hero-glow) 24%, transparent) 0%, transparent 56%),
+        linear-gradient(155deg, #0d1522 0%, #101b29 60%, #0b1922 100%);
+      border-color: color-mix(in srgb, var(--hero-glow) 28%, rgba(255, 255, 255, 0.08));
       color: #f8fafc;
-      box-shadow: 0 20px 44px -24px rgba(16, 185, 129, 0.35), 0 10px 24px -14px rgba(2, 6, 23, 0.4);
+      box-shadow: 0 20px 44px -26px color-mix(in srgb, var(--hero-glow) 45%, transparent), 0 10px 24px -14px rgba(2, 6, 23, 0.4);
+    }
+    .race-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease-out), transform 0.14s var(--ease-out);
+    }
+    .race-strip:hover { border-color: var(--border-strong); }
+    .race-strip:active { transform: scale(0.99); }
+    .race-strip-left { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
+    .race-strip-right { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .vol-mini {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+    .vol-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .vol-km { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .vol-col.now .vol-km { color: var(--text); }
+    .vol-bar-track {
+      width: 100%;
+      max-width: 44px;
+      height: 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .vol-bar {
+      width: 100%;
+      min-height: 4px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: height 0.45s var(--ease-out);
+    }
+    .vol-col.now .vol-bar {
+      background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #047857));
+      border-color: transparent;
+    }
+    .vol-lbl { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .vol-col.now .vol-lbl { color: var(--accent-ink); font-weight: 700; }
+    .run-filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .run-filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
+    }
+    .run-filter-btn:hover { color: var(--text); }
+    .run-filter-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
     }
     .hero-dark .hero-title { color: #f8fafc; }
     .hero-dark .hero-desc { color: #94a3b8; }
@@ -1495,6 +1570,22 @@
       }
       return streak;
     };
+    const getLast4WeeksVolume = (today) => {
+      const curMon = mondayOfIso(today || appData.today_local || todayIso());
+      const totals = new Map();
+      for (const r of (appData.runs || [])) {
+        if (!r || !r.date) continue;
+        const m = mondayOfIso(r.date);
+        totals.set(m, (totals.get(m) || 0) + Number(r.distance_km || 0));
+      }
+      const list = [];
+      for (let i = 3; i >= 0; i--) {
+        const mon = addDaysIso(curMon, -i * 7);
+        const km = Number((totals.get(mon) || 0).toFixed(1));
+        list.push({ mon, km, isNow: i === 0, label: i === 0 ? 'This wk' : fmtShortDate(mon) });
+      }
+      return list;
+    };
     const latestRecoveryMetric = (list, key) => {
       for (const row of list || []) {
         if (row && row[key] != null && Number.isFinite(Number(row[key]))) {
@@ -1676,6 +1767,7 @@
     let overviewDayIdx = null;
     let shoesExpanded = false;
     let showAllRecentRuns = false;
+    let recentRunFilter = 'all'; // all | long | fast
     let speedworkExpanded = false;
     let hrZonesExpanded = false;
     let overviewWeekCache = null;
@@ -2031,7 +2123,14 @@
       const latestSleep = latestRecoveryMetric(recList, 'sleep_min');
       const latestRhr = latestRecoveryMetric(recList, 'rhr');
       const latestHrv = latestRecoveryMetric(recList, 'hrv');
-      const recentRuns = runs.slice(0, showAllRecentRuns ? 10 : 4);
+      const filteredRuns = showAllRecentRuns
+        ? runs.filter((r) => {
+            if (recentRunFilter === 'long') return Number(r.distance_km || 0) >= 12;
+            if (recentRunFilter === 'fast') return Number(r.pace_sec || 0) > 0 && Number(r.pace_sec) <= 300;
+            return true;
+          })
+        : runs;
+      const recentRuns = filteredRuns.slice(0, showAllRecentRuns ? 15 : 4);
       const baseStats = getBaselineStats();
 
       // Active shoe mileage totals (hide retired shoes)
@@ -2049,6 +2148,49 @@
       const showSwitchBanner = phaseId === '10k' && wkIdx === plan.weeks - 1;
       const daysUntilStart = diffDays(today, getPhaseStart(phaseId));
       const isPreStartToday = phaseId === '10k' && daysUntilStart > 0;
+
+      // Race Day countdown strip (auto-hides after race day)
+      const raceDayDate = getDayInfo(phaseId, plan.weeks - 1, 5, runMap).date;
+      const daysToRace = diffDays(today, raceDayDate);
+      const raceStripHtml = daysToRace >= 0 ? `
+        <div class="race-strip" onclick="switchTab('schedule')" title="View training plan">
+          <div class="race-strip-left">
+            <span>🏁</span>
+            <span>${daysToRace === 0 ? `Race Day! ${plan.shortName}` : `${daysToRace}d to ${plan.shortName}`}</span>
+          </div>
+          <span class="race-strip-right mono">${fmtShortDate(raceDayDate)} · ${plan.targetPace}</span>
+        </div>
+      ` : '';
+
+      // 4-week volume mini-bars inside This Week card
+      const vol4 = getLast4WeeksVolume(today);
+      const volMax = Math.max(10, ...vol4.map((v) => v.km));
+      const volMiniHtml = vol4.some((v) => v.km > 0) ? `
+        <div class="vol-mini" aria-label="Last 4 weeks volume">
+          ${vol4.map((v) => {
+            const h = v.km > 0 ? Math.max(16, Math.round((v.km / volMax) * 100)) : 12;
+            return `
+              <div class="vol-col ${v.isNow ? 'now' : ''}">
+                <span class="vol-km mono">${v.km > 0 ? `${Math.round(v.km)}k` : '0'}</span>
+                <div class="vol-bar-track"><div class="vol-bar" style="height:${h}%"></div></div>
+                <span class="vol-lbl">${v.label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      // Adaptive workout glow for Today's Menu hero card
+      const todayStyle = getWorkoutStyle(todayInfo.planDay);
+      const HERO_GLOW_MAP = {
+        base: '#10b981',
+        interval: '#f43f5e',
+        tempo: '#f59e0b',
+        long: '#3b82f6',
+        recovery: '#06b6d4',
+        race: '#eab308',
+      };
+      const heroGlow = isPreStartToday ? '#6366f1' : (HERO_GLOW_MAP[todayStyle.cls] || '#64748b');
 
       // Active menu for Today's Menu card
       const menuTitle = isPreStartToday ? 'Baseline Easy Run (Optional)' : todayInfo.planDay.title;
@@ -2112,8 +2254,10 @@
           </div>
         ` : ''}
 
+        ${raceStripHtml}
+
         <!-- Today's Menu -->
-        <div class="hero-card hero-dark">
+        <div class="hero-card hero-dark" style="--hero-glow:${heroGlow}">
           <div class="hero-top">
             <div class="hero-kicker">${greetingText} · ${todayLabel}${!isPreStartToday ? ` · W${weekObj.week}/${plan.weeks}` : ''}</div>
             ${menuBadge}
@@ -2164,6 +2308,7 @@
               }).join('')}
             </div>
             <div id="overview-day-preview">${renderOverviewDayPreviewHtml(overviewDayIdx)}</div>
+            ${volMiniHtml}
           </div>
         ` : `
           <div class="card">
@@ -2191,6 +2336,7 @@
               }).join('')}
             </div>
             <div id="overview-day-preview">${renderOverviewDayPreviewHtml(overviewDayIdx)}</div>
+            ${volMiniHtml}
           </div>
         `}
 
@@ -2217,8 +2363,15 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title">Recent Runs</div>
-            <span class="pill mono">${runs.length} synced</span>
+            <span class="pill mono">${showAllRecentRuns && recentRunFilter !== 'all' ? `${filteredRuns.length} matching` : `${runs.length} synced`}</span>
           </div>
+          ${showAllRecentRuns && runs.length > 0 ? `
+            <div class="run-filter-bar">
+              <button type="button" class="run-filter-btn ${recentRunFilter === 'all' ? 'active' : ''}" onclick="setRecentRunFilter('all')">All</button>
+              <button type="button" class="run-filter-btn ${recentRunFilter === 'long' ? 'active' : ''}" onclick="setRecentRunFilter('long')">Long 12k+</button>
+              <button type="button" class="run-filter-btn ${recentRunFilter === 'fast' ? 'active' : ''}" onclick="setRecentRunFilter('fast')">Fast ≤5:00</button>
+            </div>
+          ` : ''}
           <div class="run-list">
             ${recentRuns.length ? recentRuns.map((r) => {
               const dotColor = isBaselineRun(r)
@@ -2245,11 +2398,11 @@
                 </div>
               </div>
             `;
-            }).join('') : '<div class="empty">No runs synced yet.</div>'}
+            }).join('') : `<div class="empty">${showAllRecentRuns && recentRunFilter !== 'all' ? 'No runs match this filter.' : 'No runs synced yet.'}</div>`}
           </div>
           ${runs.length > 4 ? `
             <div style="margin-top:8px;text-align:center">
-              <button class="btn ghost sm" onclick="toggleRecentRuns()">${showAllRecentRuns ? 'Show less' : `Show more (${Math.min(10, runs.length)})`}</button>
+              <button class="btn ghost sm" onclick="toggleRecentRuns()">${showAllRecentRuns ? 'Show less' : `Show more (${Math.min(15, runs.length)})`}</button>
             </div>
           ` : ''}
         </div>
@@ -3100,6 +3253,12 @@
 
     function toggleRecentRuns() {
       showAllRecentRuns = !showAllRecentRuns;
+      if (!showAllRecentRuns) recentRunFilter = 'all';
+      renderOverview();
+    }
+
+    function setRecentRunFilter(mode) {
+      recentRunFilter = mode || 'all';
       renderOverview();
     }
 
