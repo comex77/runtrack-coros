@@ -702,8 +702,12 @@
       box-shadow: var(--shadow);
       transition: transform 0.18s var(--ease-out), border-color 0.2s var(--ease-out), background-color 0.25s var(--ease-out);
     }
-    .rec-tile .val { font-size: clamp(17px, 4.4vw, 20px); font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; }
+    .rec-tile .val { font-size: clamp(17px, 4.4vw, 20px); font-weight: 800; letter-spacing: -0.02em; margin-top: 3px; white-space: nowrap; display: inline-flex; align-items: baseline; gap: 5px; }
     .rec-tile .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .trend-arrow { font-size: 12px; font-weight: 800; line-height: 1; }
+    .trend-arrow.good { color: var(--ok); }
+    .trend-arrow.warn { color: var(--warn); }
+    .week-card { scroll-margin-top: 78px; }
 
     /* Runs list */
     .run-list { display: flex; flex-direction: column; }
@@ -2799,6 +2803,14 @@
       }
 
       const dateTag = (d) => (d && d !== today ? ` · ${fmtShortDate(d)}` : '');
+      const trendArrow = (val, avgVal, threshold, higherIsBetter = true) => {
+        if (val == null || avgVal == null) return '';
+        const diff = val - avgVal;
+        if (Math.abs(diff) < threshold) return '';
+        const up = diff > 0;
+        const good = higherIsBetter ? up : !up;
+        return `<span class="trend-arrow ${good ? 'good' : 'warn'}" title="${up ? 'Above' : 'Below'} 7-day avg">${up ? '↑' : '↓'}</span>`;
+      };
 
       $('#recovery-content').innerHTML = `
         <!-- Readiness Summary -->
@@ -2815,17 +2827,17 @@
         <div class="grid-2">
           <div class="rec-tile">
             <div class="metric-label">Sleep (Latest)</div>
-            <div class="val mono">${fmtSleep(latestSleep.val)}</div>
+            <div class="val mono">${fmtSleep(latestSleep.val)}${trendArrow(latestSleep.val, avgSleep7, 15, true)}</div>
             <div class="hint">${avgSleep7 ? `7d avg ${fmtSleep(avgSleep7)}` : 'From COROS'}${dateTag(latestSleep.date)}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Resting Heart Rate</div>
-            <div class="val mono">${latestRhr.val ? `${latestRhr.val} bpm` : '—'}</div>
+            <div class="val mono">${latestRhr.val ? `${latestRhr.val} bpm` : '—'}${trendArrow(latestRhr.val, avgRhr7, 2, false)}</div>
             <div class="hint">${avgRhr7 ? `7d avg ${avgRhr7} bpm` : 'Daily baseline'}${dateTag(latestRhr.date)}</div>
           </div>
           <div class="rec-tile">
             <div class="metric-label">Overnight HRV</div>
-            <div class="val mono">${latestHrv.val ? `${latestHrv.val} ms` : '—'}</div>
+            <div class="val mono">${latestHrv.val ? `${latestHrv.val} ms` : '—'}${trendArrow(latestHrv.val, avgHrv7, 3, true)}</div>
             <div class="hint">${avgHrv7 ? `7d avg ${avgHrv7} ms` : 'Recovery status'}${dateTag(latestHrv.date)}</div>
           </div>
           <div class="rec-tile">
@@ -2999,9 +3011,36 @@
     function openRunModal(id) {
       const r = (appData.runs || []).find((x) => x.id === id);
       if (!r) return;
-      const validSplitPaces = (r.splits || []).map((s) => Number(s.pace_sec)).filter((p) => Number.isFinite(p) && p > 0);
+      const validSplits = (r.splits || []).filter((s) => Number.isFinite(Number(s.pace_sec)) && Number(s.pace_sec) > 0);
+      const validSplitPaces = validSplits.map((s) => Number(s.pace_sec));
       const fastestPace = validSplitPaces.length ? Math.min(...validSplitPaces) : 300;
       const slowestPace = validSplitPaces.length ? Math.max(...validSplitPaces) : 400;
+
+      // Negative Split / Even Pacing badge (ignores tiny partial final split)
+      let pacingBadgeHtml = '';
+      if (validSplits.length >= 4) {
+        let fullSplits = validSplits;
+        const durs = validSplits.map((s) => Number(s.duration_s || 0)).filter((d) => d > 0);
+        if (durs.length === validSplits.length) {
+          const sorted = [...durs].sort((a, b) => a - b);
+          const med = sorted[Math.floor(sorted.length / 2)];
+          if (durs[durs.length - 1] < med * 0.55) fullSplits = validSplits.slice(0, -1);
+        }
+        if (fullSplits.length >= 4) {
+          const mid = Math.floor(fullSplits.length / 2);
+          const firstHalf = fullSplits.slice(0, mid);
+          const secondHalf = fullSplits.slice(fullSplits.length - mid);
+          const avg1 = firstHalf.reduce((s, x) => s + Number(x.pace_sec), 0) / firstHalf.length;
+          const avg2 = secondHalf.reduce((s, x) => s + Number(x.pace_sec), 0) / secondHalf.length;
+          const delta = avg2 - avg1;
+          if (delta <= -3) {
+            pacingBadgeHtml = `<span class="pill ok mono">Negative Split · -${Math.round(Math.abs(delta))}s/km</span>`;
+          } else if (Math.abs(delta) <= 3) {
+            pacingBadgeHtml = '<span class="pill accent">Even Pacing</span>';
+          }
+        }
+      }
+
       const note = state.runNotes[r.id] || '';
       const assignedShoe = state.runShoes[r.id] || '';
 
@@ -3037,7 +3076,10 @@
 
           ${(r.splits || []).length ? `
             <div style="margin-bottom:16px">
-              <div class="card-title" style="margin-bottom:8px">Kilometer Splits</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                <div class="card-title">Kilometer Splits</div>
+                ${pacingBadgeHtml}
+              </div>
               ${r.splits.map((sp) => {
                 const span = Math.max(20, slowestPace - fastestPace);
                 const pct = Math.max(24, Math.min(100, Math.round(100 - ((sp.pace_sec - fastestPace) / span) * 60)));
@@ -3165,6 +3207,13 @@
         if (bar && bar.dataset && bar.dataset.targetW) {
           bar.style.width = '0%';
           requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = bar.dataset.targetW; }));
+        }
+      }
+      if (tab === 'schedule') {
+        const curCard = document.querySelector('#schedule-content .week-card.is-current, #schedule-content .week-card.is-current-baseline');
+        if (curCard && curCard.scrollIntoView) {
+          requestAnimationFrame(() => curCard.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          return;
         }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
