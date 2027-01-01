@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="A simple COROS running tracker with an 8-week Sub 45 10K plan that transitions automatically into a 12-week Sub 1:40 Half Marathon plan." />
-  <meta name="theme-color" content="#0b0e14" id="meta-theme-color" />
+  <meta name="theme-color" content="#0a0d12" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Maru Run" />
@@ -1886,8 +1886,8 @@
     function checkAutoPhaseTransition() {
       if (!state.autoSwitchPhase || state.activePhase !== '10k') return;
       const today = appData.today_local || todayIso();
-      const endOfPhase1 = addDaysIso(state.phase1Start, PLANS['10k'].weeks * 7);
-      const sub45Run = (appData.runs || []).find((r) => r.date >= state.phase1Start && r.distance_km >= 9.8 && r.duration_s > 0 && r.duration_s <= 2700);
+      const endOfPhase1 = addDaysIso(getPhaseMonday('10k'), PLANS['10k'].weeks * 7);
+      const sub45Run = (appData.runs || []).find((r) => r.date >= getPhaseStart('10k') && r.distance_km >= 9.8 && r.duration_s > 0 && r.duration_s <= 2700);
       if (today >= endOfPhase1 || sub45Run) {
         state.phase1CompletedAt = today;
         state.activePhase = 'hm';
@@ -1909,7 +1909,9 @@
       }
       document.documentElement.dataset.theme = mode;
       document.documentElement.dataset.accent = state.accent || 'sky';
-      $('#meta-theme-color').setAttribute('content', mode === 'dark' ? '#0b0e14' : '#f3f5f8');
+      $('#meta-theme-color').setAttribute('content', mode === 'dark' ? '#0a0d12' : '#f6f7f9');
+      const themeSel = $('#s-theme');
+      if (themeSel && themeSel.value !== state.theme) themeSel.value = state.theme;
       $('#theme-icon').innerHTML = mode === 'dark'
         ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -2074,15 +2076,34 @@
           </div>
         `;
       }
+      const runsHtml = (selectedDay.dayRuns || []).length ? selectedDay.dayRuns.map((r) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:12px;cursor:pointer" onclick="openRunModal('${esc(r.id)}')">
+          <span style="font-weight:600;color:var(--ok)">✓ ${esc(r.name)} →</span>
+          <span class="mono" style="color:var(--muted)">${Number(r.distance_km).toFixed(2)} km · ${fmtPace(r.pace_sec)}/km</span>
+        </div>
+      `).join('') : '';
+
+      if (selectedDay.preStart) {
+        return `
+          <div class="day-preview">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <strong style="font-size:13px">${DAY_LABELS[idx]}, ${fmtShortDate(selectedDay.date)} · Baseline</strong>
+              <span class="pill ${selectedDay.totalKm > 0 ? 'ok' : 'baseline'}">${selectedDay.totalKm > 0 ? `${selectedDay.totalKm.toFixed(1)} km logged` : 'Pre-2027'}</span>
+            </div>
+            ${runsHtml || '<div style="font-size:12px;color:var(--muted)">Baseline day before 1 Jan 2027.</div>'}
+          </div>
+        `;
+      }
       return `
         <div class="day-preview">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
             <strong style="font-size:13px">${DAY_LABELS[idx]}, ${fmtShortDate(selectedDay.date)} · ${esc(selectedDay.planDay.title)}</strong>
-            ${selectedDay.preStart ? '<span class="pill baseline">Baseline</span>' : typeBadge(selectedDay.planDay)}
+            ${typeBadge(selectedDay.planDay)}
           </div>
           <div style="font-size:12px;color:var(--text-2)">
             ${selectedDay.planDay.km > 0 ? `<span class="mono" style="font-weight:700">${selectedDay.planDay.km} km · ${esc(selectedDay.planDay.pace)}</span> — ` : ''}${esc(selectedDay.planDay.note)}
           </div>
+          ${runsHtml ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">${runsHtml}</div>` : ''}
         </div>
       `;
     }
@@ -2300,11 +2321,25 @@
             <div class="week-days">
               ${weekDays.map((d, i) => {
                 const ws = getWorkoutStyle(d.planDay);
+                const chipVal = d.preStart
+                  ? (d.totalKm > 0 ? d.totalKm.toFixed(1) : '·')
+                  : d.done
+                    ? '✓'
+                    : d.planDay.km > 0
+                      ? d.planDay.km
+                      : d.totalKm > 0
+                        ? d.totalKm.toFixed(1)
+                        : '·';
+                const dotCol = d.preStart
+                  ? (d.totalKm > 0 ? 'var(--baseline)' : '')
+                  : d.planDay.km > 0
+                    ? ws.color
+                    : '';
                 return `
-                  <button type="button" data-day-idx="${i}" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" onclick="selectOverviewDay(${i})">
+                  <button type="button" data-day-idx="${i}" class="day-chip ${d.date === today ? 'today' : d.date > today ? 'future' : ''} ${overviewDayIdx === i ? 'selected' : ''} ${d.done ? 'done' : ''} ${d.skipped ? 'skipped' : ''}" style="${d.preStart && d.totalKm === 0 ? 'opacity:.5' : ''}" onclick="selectOverviewDay(${i})">
                     <span>${DAY_LABELS[i]}</span>
-                    <span class="d-km">${d.done ? '✓' : d.planDay.km > 0 ? d.planDay.km : '·'}</span>
-                    ${d.planDay.km > 0 ? `<span class="day-type-dot" style="background:${ws.color}"></span>` : ''}
+                    <span class="d-km">${chipVal}</span>
+                    ${dotCol ? `<span class="day-type-dot" style="background:${dotCol}"></span>` : ''}
                   </button>
                 `;
               }).join('')}
@@ -2426,7 +2461,10 @@
       const curWk = getCurrentWeekIndex(viewPhase);
       if (expandedWeek === null) expandedWeek = isBeforePhase1 ? 'baseline' : curWk;
 
-      const phaseTotalKm = plan.schedule.reduce((s, w) => s + w.days.reduce((a, d) => a + d.km, 0), 0);
+      const phaseTotalKm = plan.schedule.reduce(
+        (s, w, wi) => s + w.days.reduce((a, d, di) => a + (getDayInfo(viewPhase, wi, di, runMap).preStart ? 0 : d.km), 0),
+        0
+      );
       const baseStats = getBaselineStats();
       const calMon = mondayOfIso(today);
       const baseWeekDays = DAY_LABELS.map((dayLabel, i) => {
@@ -2605,12 +2643,22 @@
                             <span class="plan-day-bar" style="background:${barColor}"></span>
                             <div class="plan-day-label">${DAY_LABELS[di]}<div class="mono" style="font-size:10px;font-weight:500">${fmtShortDate(info.date)}</div></div>
                             <div>
-                              <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">
-                                <span>${esc(info.planDay.title)}</span>
-                                ${info.preStart ? '<span class="pill baseline">Baseline</span>' : info.planDay.km > 0 ? typeBadge(info.planDay) : ''}
-                              </div>
-                              <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono" style="color:${barColor};font-weight:600">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
-                              ${info.totalKm > 0 ? `<div style="font-size:11px;color:${info.preStart ? 'var(--baseline)' : 'var(--ok)'};font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km${info.preStart ? ' (Baseline)' : ''} →</div>` : ''}
+                              ${info.preStart ? `
+                                <div class="plan-day-title">
+                                  <span style="color:var(--muted)">Baseline (Pre-2027)</span>
+                                  <span class="pill baseline">Baseline</span>
+                                </div>
+                                ${info.totalKm > 0
+                                  ? `<div style="font-size:11px;color:var(--baseline);font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ ${esc(info.dayRuns[0].name)} · ${info.totalKm.toFixed(1)} km →</div>`
+                                  : '<div class="plan-day-sub">Before 1 Jan 2027 plan start.</div>'}
+                              ` : `
+                                <div class="plan-day-title" style="${info.skipped ? 'text-decoration:line-through;opacity:.6' : ''}">
+                                  <span>${esc(info.planDay.title)}</span>
+                                  ${info.planDay.km > 0 ? typeBadge(info.planDay) : ''}
+                                </div>
+                                <div class="plan-day-sub">${info.planDay.km > 0 ? `<span class="mono" style="color:${barColor};font-weight:600">${info.planDay.km} km · ${esc(info.planDay.pace)}</span> — ` : ''}${esc(info.planDay.note)}</div>
+                                ${info.totalKm > 0 ? `<div style="font-size:11px;color:var(--ok);font-weight:700;margin-top:3px;cursor:pointer" class="mono" onclick="openRunModal('${esc(info.dayRuns[0].id)}')">✓ Synced ${info.totalKm.toFixed(1)} km →</div>` : ''}
+                              `}
                             </div>
                           </div>
                           <div class="plan-day-right">
@@ -3262,7 +3310,9 @@
     }
 
     function saveRunNote(runId, val) {
-      state.runNotes[runId] = val.trim();
+      const clean = (val || '').trim();
+      if (clean) state.runNotes[runId] = clean;
+      else delete state.runNotes[runId];
       saveState(true);
     }
 

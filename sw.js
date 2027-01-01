@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maru-run-v16';
+const CACHE_NAME = 'maru-run-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',
